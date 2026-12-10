@@ -3,23 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Run Timer</title>
-<meta name="theme-color" content="#0b1020">
+<title>Run/Walk Interval Timer (free) | ArtInScienceDesigns</title>
+<meta name="description" content="A free run/walk interval timer with simple sound cues. Pick a plan, press Start, and follow the tones. No sign-up. Works on your phone's home screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#111010">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Run Timer">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{--bg:#0b1020;--card:#141b30;--line:#26304d;--txt:#e8ecf7;--mut:#8f9bbd;--acc:#fbbf24}
+:root{--bg:#111010;--card:#1a1816;--line:#3a342b;--txt:#EDE4D3;--mut:#A59C8C;--acc:#C8A862;--serif:"Playfair Display",Georgia,serif}
 *{box-sizing:border-box}
 html{-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 420px at 50% -10%,color-mix(in srgb,var(--acc) 28%,transparent),transparent 70%),var(--bg)}
 .wrap{max-width:560px;margin:0 auto;display:grid;gap:14px}
-h1{font-size:1.2rem;margin:0}
+h1{font-family:var(--serif);font-weight:400;font-size:1.5rem;margin:0;display:flex;align-items:center;gap:10px}
+h1 svg{flex:none}
+.tag{color:var(--mut);font-size:.85rem;margin:-6px 0 0 38px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
-.lbl{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:8px}
-.chip{display:block;width:max-content;margin:0 auto;padding:5px 16px;border-radius:99px;background:var(--acc);color:#0b1020;font-weight:800;letter-spacing:.15em;font-size:.8rem}
+.lbl{font-family:var(--serif);font-size:1.05rem;color:var(--mut);font-weight:400;margin-bottom:8px}
+.chip{display:block;width:max-content;margin:0 auto;padding:5px 16px;border-radius:99px;background:var(--acc);color:#111010;font-weight:800;letter-spacing:.15em;font-size:.8rem}
 .sub{text-align:center;color:var(--mut);margin-top:8px;font-size:.9rem}
 .ring{position:relative;width:min(280px,72vw);aspect-ratio:1;margin:10px auto}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -35,15 +40,15 @@ h1{font-size:1.2rem;margin:0}
 .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s linear}
 .meta{display:flex;justify-content:space-between;color:var(--mut);font-size:.8rem;margin-top:6px}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px;align-items:center}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#1b2442;color:var(--txt);border-radius:12px;padding:10px 14px;font-weight:600}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#242019;color:var(--txt);border-radius:12px;padding:10px 14px;font-weight:600}
 button:active{transform:scale(.97)}
 button:disabled{opacity:.4}
-button.main{background:var(--acc);border-color:var(--acc);color:#0b1020;font-size:1.1rem;padding:14px 34px;font-weight:800}
+button.main{background:var(--acc);border-color:var(--acc);color:#111010;font-size:1.1rem;padding:14px 34px;font-weight:800}
 button.sm{padding:6px 10px;font-size:.85rem}
 .field{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
 .stp{display:flex;gap:6px;align-items:center}
 .stp button{width:36px;height:36px;padding:0;font-size:1.1rem}
-.stp input{width:76px;text-align:center;background:#0b1226;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 4px;font:inherit}
+.stp input{width:76px;text-align:center;background:#111010;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 4px;font:inherit}
 .presets{display:flex;gap:8px;flex-wrap:wrap}
 .seg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
 .hint{color:var(--mut);font-size:.78rem;line-height:1.4}
@@ -52,9 +57,17 @@ button.sm{padding:6px 10px;font-size:.85rem}
 .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--mut)}
 .dot.done{background:var(--acc);border-color:var(--acc)}
 .dot.cur{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
-.note{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);color:#fde68a;border-radius:12px;padding:10px 12px;font-size:.8rem;line-height:1.4}
+.note{background:rgba(200,168,98,.1);border:1px solid rgba(200,168,98,.4);color:#EDE4D3;border-radius:12px;padding:10px 12px;font-size:.8rem;line-height:1.4}
+details.card>summary{cursor:pointer;font-family:var(--serif);font-size:1.05rem;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"+";float:right;color:var(--mut)}
+details.card[open]>summary::after{content:"\2212"}
+details.card[open]>summary{margin-bottom:10px}
+.more{display:inline-block;margin-top:10px;color:var(--acc);font-size:.9rem}
+.foot{text-align:center;color:var(--mut);font-size:.8rem;line-height:1.8;padding:6px 0 4px}
+.foot a{color:var(--acc)}
 video{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;top:0}
-#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:#0f172a;border:1px solid #334155;color:#fff;padding:10px 14px;border-radius:12px;font-size:.85rem;opacity:0;transition:.25s;max-width:90vw;text-align:center;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:#1a1816;border:1px solid #3a342b;color:#fff;padding:10px 14px;border-radius:12px;font-size:.85rem;opacity:0;transition:.25s;max-width:90vw;text-align:center;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 /* Landscape phones: ring on the left, everything else on the right, all on one screen */
 @media (orientation:landscape) and (max-height:520px){
@@ -77,11 +90,12 @@ video{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0
 </head>
 <body>
 <div class="wrap">
-  <h1>🏃 Run Timer</h1>
+  <h1><svg width="28" height="28" viewBox="0 0 220 220" fill="none" stroke="#C8A862" stroke-width="9" aria-hidden="true"><ellipse cx="110" cy="110" rx="100" ry="42" transform="rotate(45 110 110)"/><ellipse cx="110" cy="110" rx="100" ry="42" transform="rotate(-45 110 110)"/><path d="M110 70l8 32 32 8-32 8-8 32-8-32-32-8 32-8z" fill="#C8A862" stroke="none"/></svg>Run Timer</h1>
+  <div class="tag">A simple run/walk timer. No sign-up.</div>
 
   <div class="card" id="main">
     <span class="chip" id="chip">READY</span>
-    <div class="sub" id="info">Set up your run below</div>
+    <div class="sub" id="info">Pick a plan below, then press Start.</div>
     <div class="ring">
       <svg viewBox="0 0 200 200"><circle class="trk" cx="100" cy="100" r="88"/><circle id="ring" cx="100" cy="100" r="88" stroke="var(--acc)" stroke-dasharray="552.92" stroke-dashoffset="0"/></svg>
       <div class="mid"><div id="time">0:00</div><div id="next"></div></div>
@@ -103,18 +117,17 @@ video{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0
   </div>
 
   <div class="card">
-    <div class="lbl">Presets</div>
+    <div class="lbl">Pick a plan</div>
     <div class="presets" id="presets"></div>
+    <div class="hint" style="margin-top:10px" id="planSum"></div>
+    <a class="more" href="https://artinsciencedesigns.blogspot.com/p/run-walk-timer.html">More plans, week by week</a>
   </div>
 
-  <div class="card">
-    <div class="lbl">Run plan</div>
+  <details class="card" id="custom">
+    <summary>Customize</summary>
+    <div class="lbl">Your own plan</div>
     <div id="fields"></div>
-    <div class="hint" style="margin-top:6px" id="planSum"></div>
-  </div>
-
-  <div class="card">
-    <div class="lbl">Audio</div>
+    <div class="lbl" style="margin-top:16px">Sound</div>
     <div class="seg"><span>Sound cues</span><button id="bSound" class="sm">On</button></div>
     <div class="seg"><span>Volume</span><input type="range" id="vol" min="5" max="100" style="flex:1;max-width:200px"><span id="volv" class="hint" style="width:36px;text-align:right"></span></div>
     <div class="row" style="justify-content:flex-start;margin-top:4px">
@@ -123,12 +136,13 @@ video{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0
       <button class="sm" data-prev="321">3-2-1</button>
       <button class="sm" data-prev="DONE">Finish</button>
     </div>
-    <div class="hint" style="margin-top:10px">Cues are short tones (no spoken voice) played in an "ambient" audio session so Spotify, podcasts and maps keep playing and aren't ducked or paused.</div>
-  </div>
+    <div class="hint" style="margin-top:10px">Cues are short tones, not a voice, so your music or podcast keeps playing.</div>
+  </details>
 
   <div class="note">
-    <b>For best results on iPhone:</b> tap <b>Share → Add to Home Screen</b> and open it from there, tap <b>Start</b>, then tap <b>Mini overlay</b> <i>before</i> switching apps. Keep the silent switch off and your volume up. Locking the screen or fully closing the app can pause the timer on iOS.
+    <b>For best results on iPhone:</b> tap <b>Share, then Add to Home Screen</b> and open it from there. Tap <b>Start</b>, then tap <b>Mini overlay</b> <i>before</i> switching apps. Keep the silent switch off and your volume up. Locking the screen or fully closing the app can pause the timer on iOS.
   </div>
+  <div class="foot">By ArtInScienceDesigns<br><a href="https://artinsciencedesigns.blogspot.com/p/run-walk-timer.html">More plans</a> &nbsp;|&nbsp; <a href="https://artinsciencedesigns.blogspot.com/p/contact-me.html">Tell me what's missing</a> &nbsp;|&nbsp; <a href="https://artinsciencedesigns.blogspot.com/p/contact-me.html">I'd pay for more</a></div>
 </div>
 <video id="vid" muted playsinline webkit-playsinline></video>
 <div id="toast"></div>
@@ -153,13 +167,9 @@ const FIELDS = [
   {k:'cool', label:'Cool-down (MM:SS)', time:1, min:0, max:5999, step:30},
 ];
 const PRESETS = [
-  {name:'5K Starter (1:00 run / 1:30 walk)', warm:60, run:60, walk:90, reps:8, cool:300},
-  {name:'1:00 run / 0:30 walk', warm:60, run:60, walk:30, reps:10, cool:300},
-  {name:'Run 2 / Walk 1', warm:60, run:120, walk:60, reps:8, cool:300},
-  {name:'400m repeats', warm:60, run:120, walk:90, reps:8, cool:300},
-  {name:'4×4 min hard', warm:60, run:240, walk:180, reps:4, cool:300},
-  {name:'Fartlek 1/1', warm:60, run:60, walk:60, reps:10, cool:300},
-  {name:'Weight Training (30s lift / 30s rest)', kind:'lift', warm:60, run:30, walk:30, reps:10, cool:300},
+  {name:'Easy start (1:00 run, 1:30 walk)', warm:60, run:60, walk:90, reps:8, cool:300},
+  {name:'Steady (1:00 run, 0:30 walk)', warm:60, run:60, walk:30, reps:10, cool:300},
+  {name:'Build up (2:00 run, 1:00 walk)', warm:60, run:120, walk:60, reps:8, cool:300},
 ];
 let S; try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { S = Object.assign({}, DEF); }
 const saveS = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -170,12 +180,12 @@ const parseT = s => { s = String(s).trim(); if (/^\d+$/.test(s)) return +s; cons
 
 /* ---------- plan ---------- */
 const PH = {
-  PREP: {label:'GET READY', color:'#fbbf24'},
+  PREP: {label:'GET READY', color:'#C8A862'},
   WARM: {label:'WARM-UP',   color:'#f97316'},
   RUN:  {label:'RUN',       color:'#10b981'},
   WALK: {label:'WALK',      color:'#38bdf8'},
   COOL: {label:'COOL-DOWN', color:'#a78bfa'},
-  DONE: {label:'DONE',      color:'#fbbf24'},
+  DONE: {label:'DONE',      color:'#C8A862'},
 };
 let segs = [], total = 0, ivEnds = [];
 const phLabel = t => S.kind === 'lift' ? (t === 'RUN' ? 'LIFT' : t === 'WALK' ? 'REST' : PH[t].label) : PH[t].label;
@@ -277,7 +287,7 @@ function setupPipStream() {
   if (pipReady) return true;
   try {
     if (!cv.captureStream) return false;
-    drawPip({color:'#fbbf24', label:'RUN TIMER', time:'0:00', sub:'', next:''});
+    drawPip({color:'#C8A862', label:'RUN TIMER', time:'0:00', sub:'', next:''});
     vid.srcObject = cv.captureStream(5); vid.muted = true; pipReady = true; return true;
   } catch (e) { return false; }
 }
@@ -349,8 +359,8 @@ function renderTick(force) {
   lastSec = secs;
   const ph = finished ? 'DONE' : s.t, started = running || base > 0 || finished;
   $('#time').textContent = finished ? '✓' : fmt(left);
-  $('#next').textContent = finished ? 'Great run!' : nextLabel(i);
-  $('#info').textContent = finished ? 'Workout complete' : (started ? `Phase ${i + 1} of ${segs.length}` : 'Press Start when ready');
+  $('#next').textContent = finished ? 'Nicely done.' : nextLabel(i);
+  $('#info').textContent = finished ? 'All done' : (started ? `Phase ${i + 1} of ${segs.length}` : 'Take a breath. Start when you are ready.');
   if (running || finished || base > 0) $('#chip').textContent = finished ? 'DONE' : (running ? segLabel(s) : 'PAUSED');
   document.documentElement.style.setProperty('--acc', PH[ph].color); $('#ring').style.stroke = PH[ph].color;
   const dn = finished ? ivEnds.length : ivEnds.filter(x => x <= e).length;
@@ -360,7 +370,7 @@ function renderTick(force) {
   $('#rem').textContent = fmt(rem); const pct = clamp(e / total * 100, 0, 100);
   $('#prog').style.width = pct.toFixed(1) + '%'; $('#pct').textContent = Math.floor(pct) + '%';
   document.title = finished ? 'Done - Run Timer' : started ? `${fmt(left)} ${phLabel(ph)} - Run Timer` : 'Run Timer';
-  if (pipReady) drawPip({color:PH[ph].color, label:finished ? 'DONE' : phLabel(ph), sub:(s.t === 'RUN' || s.t === 'WALK') && !finished ? `${s.n}/${S.reps} · ${dn} done` : (finished ? '' : ''), time:finished ? '✓' : fmt(left), next:finished ? 'Great run!' : nextLabel(i)});
+  if (pipReady) drawPip({color:PH[ph].color, label:finished ? 'DONE' : phLabel(ph), sub:(s.t === 'RUN' || s.t === 'WALK') && !finished ? `${s.n}/${S.reps} · ${dn} done` : (finished ? '' : ''), time:finished ? '✓' : fmt(left), next:finished ? 'Nicely done.' : nextLabel(i)});
 }
 
 /* ---------- settings UI ---------- */
