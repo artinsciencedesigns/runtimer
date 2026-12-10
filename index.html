@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Run/Walk Interval Timer (free) | ArtInScienceDesigns</title>
-<meta name="description" content="A free run/walk interval timer with simple sound cues. Pick a plan, press Start, and follow the tones. No sign-up. Works on your phone's home screen.">
+<title>Walk &amp; Jog Timer (free) | ArtInScienceDesigns</title>
+<meta name="description" content="A free walk and jog interval timer with gentle sound cues. Pick a plan, press Start, and follow the tones. No sign-up. Works on your phone's home screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#111010">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Run Timer">
+<meta name="apple-mobile-web-app-title" content="Walk &amp; Jog Timer">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#111010;--card:#1a1816;--line:#3a342b;--txt:#EDE4D3;--mut:#A59C8C;--acc:#C8A862;--serif:"Playfair Display",Georgia,serif}
@@ -90,8 +90,8 @@ video{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0
 </head>
 <body>
 <div class="wrap">
-  <h1><svg width="28" height="28" viewBox="0 0 220 220" fill="none" stroke="#C8A862" stroke-width="9" aria-hidden="true"><ellipse cx="110" cy="110" rx="100" ry="42" transform="rotate(45 110 110)"/><ellipse cx="110" cy="110" rx="100" ry="42" transform="rotate(-45 110 110)"/><path d="M110 70l8 32 32 8-32 8-8 32-8-32-32-8 32-8z" fill="#C8A862" stroke="none"/></svg>Run Timer</h1>
-  <div class="tag">A simple run/walk timer. No sign-up.</div>
+  <h1><svg width="28" height="28" viewBox="0 0 220 220" fill="none" stroke="#C8A862" stroke-width="9" aria-hidden="true"><ellipse cx="110" cy="110" rx="100" ry="42" transform="rotate(45 110 110)"/><ellipse cx="110" cy="110" rx="100" ry="42" transform="rotate(-45 110 110)"/><path d="M110 70l8 32 32 8-32 8-8 32-8-32-32-8 32-8z" fill="#C8A862" stroke="none"/></svg>Walk &amp; Jog Timer</h1>
+  <div class="tag">A gentle walk and jog timer. No sign-up.</div>
 
   <div class="card" id="main">
     <span class="chip" id="chip">READY</span>
@@ -131,7 +131,7 @@ video{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0
     <div class="seg"><span>Sound cues</span><button id="bSound" class="sm">On</button></div>
     <div class="seg"><span>Volume</span><input type="range" id="vol" min="5" max="100" style="flex:1;max-width:200px"><span id="volv" class="hint" style="width:36px;text-align:right"></span></div>
     <div class="row" style="justify-content:flex-start;margin-top:4px">
-      <button class="sm" data-prev="RUN">Run cue</button>
+      <button class="sm" data-prev="RUN">Jog cue</button>
       <button class="sm" data-prev="WALK">Walk cue</button>
       <button class="sm" data-prev="321">3-2-1</button>
       <button class="sm" data-prev="DONE">Finish</button>
@@ -158,18 +158,18 @@ let toastT; const toast = (m, ms = 3500) => { const t = $('#toast'); t.textConte
 
 /* ---------- settings ---------- */
 const KEY = 'runtimer.v2';
-const DEF = {warm:60, run:60, walk:90, reps:8, cool:300, kind:'run', sound:true, vol:.8};
+const DEF = {warm:300, run:30, walk:120, reps:8, cool:120, kind:'run', sound:true, vol:.8};
 const FIELDS = [
   {k:'warm', label:'Warm-up (MM:SS)', time:1, min:0, max:5999, step:30},
-  {k:'run',  label:'Run interval (MM:SS)', time:1, min:5, max:5999, step:15},
+  {k:'run',  label:'Jog interval (MM:SS)', time:1, min:5, max:5999, step:15},
   {k:'walk', label:'Walk / recover (MM:SS)', time:1, min:0, max:5999, step:15},
   {k:'reps', label:'Repeats', min:1, max:50, step:1},
   {k:'cool', label:'Cool-down (MM:SS)', time:1, min:0, max:5999, step:30},
 ];
 const PRESETS = [
-  {name:'Easy start (1:00 run, 1:30 walk)', warm:60, run:60, walk:90, reps:8, cool:300},
-  {name:'Steady (1:00 run, 0:30 walk)', warm:60, run:60, walk:30, reps:10, cool:300},
-  {name:'Build up (2:00 run, 1:00 walk)', warm:60, run:120, walk:60, reps:8, cool:300},
+  {name:'Gentle start (0:30 jog, 2:00 walk)', warm:300, run:30, walk:120, reps:8, cool:120},
+  {name:'Steady (1:00 jog, 1:30 walk)', warm:300, run:60, walk:90, reps:8, cool:120},
+  {name:'Build up (2:00 jog, 1:30 walk)', warm:300, run:120, walk:90, reps:6, cool:120},
 ];
 let S; try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { S = Object.assign({}, DEF); }
 const saveS = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -182,7 +182,7 @@ const parseT = s => { s = String(s).trim(); if (/^\d+$/.test(s)) return +s; cons
 const PH = {
   PREP: {label:'GET READY', color:'#C8A862'},
   WARM: {label:'WARM-UP',   color:'#f97316'},
-  RUN:  {label:'RUN',       color:'#10b981'},
+  RUN:  {label:'JOG',       color:'#10b981'},
   WALK: {label:'WALK',      color:'#38bdf8'},
   COOL: {label:'COOL-DOWN', color:'#a78bfa'},
   DONE: {label:'DONE',      color:'#C8A862'},
@@ -287,7 +287,7 @@ function setupPipStream() {
   if (pipReady) return true;
   try {
     if (!cv.captureStream) return false;
-    drawPip({color:'#C8A862', label:'RUN TIMER', time:'0:00', sub:'', next:''});
+    drawPip({color:'#C8A862', label:'WALK & JOG', time:'0:00', sub:'', next:''});
     vid.srcObject = cv.captureStream(5); vid.muted = true; pipReady = true; return true;
   } catch (e) { return false; }
 }
@@ -369,14 +369,14 @@ function renderTick(force) {
   const rem = total - e;
   $('#rem').textContent = fmt(rem); const pct = clamp(e / total * 100, 0, 100);
   $('#prog').style.width = pct.toFixed(1) + '%'; $('#pct').textContent = Math.floor(pct) + '%';
-  document.title = finished ? 'Done - Run Timer' : started ? `${fmt(left)} ${phLabel(ph)} - Run Timer` : 'Run Timer';
+  document.title = finished ? 'Done - Walk & Jog Timer' : started ? `${fmt(left)} ${phLabel(ph)} - Walk & Jog Timer` : 'Walk & Jog Timer';
   if (pipReady) drawPip({color:PH[ph].color, label:finished ? 'DONE' : phLabel(ph), sub:(s.t === 'RUN' || s.t === 'WALK') && !finished ? `${s.n}/${S.reps} · ${dn} done` : (finished ? '' : ''), time:finished ? '✓' : fmt(left), next:finished ? 'Nicely done.' : nextLabel(i)});
 }
 
 /* ---------- settings UI ---------- */
 function updateSum() {
   build(); const m = Math.round(total / 60000);
-  const L = S.kind === 'lift' ? ['lift', 'rest'] : ['run', 'walk'];
+  const L = S.kind === 'lift' ? ['lift', 'rest'] : ['jog', 'walk'];
   $('#planSum').textContent = `${S.reps} × (${fmt(S.run * 1000)} ${L[0]} + ${fmt(S.walk * 1000)} ${L[1]}) with ${fmt(S.warm * 1000)} warm-up and ${fmt(S.cool * 1000)} cool-down ≈ ${m} min total.`;
 }
 function syncFields() {
@@ -384,7 +384,7 @@ function syncFields() {
   updateSum();
 }
 function buildFields() {
-  const lift = S.kind === 'lift', names = {run:lift ? 'Lift interval (MM:SS)' : 'Run interval (MM:SS)', walk:lift ? 'Rest (MM:SS)' : 'Walk / recover (MM:SS)'};
+  const lift = S.kind === 'lift', names = {run:lift ? 'Lift interval (MM:SS)' : 'Jog interval (MM:SS)', walk:lift ? 'Rest (MM:SS)' : 'Walk / recover (MM:SS)'};
   $('#fields').innerHTML = FIELDS.map(f => `<div class="field"><label for="f_${f.k}">${names[f.k] || f.label}</label><div class="stp"><button data-k="${f.k}" data-d="-1" aria-label="Decrease">−</button><input id="f_${f.k}" data-k="${f.k}" inputmode="${f.time ? 'text' : 'numeric'}" autocomplete="off"><button data-k="${f.k}" data-d="1" aria-label="Increase">+</button></div></div>`).join('');
   syncFields();
 }
