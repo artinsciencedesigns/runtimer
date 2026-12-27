@@ -158,6 +158,12 @@ let toastT; const toast = (m, ms = 3500) => { const t = $('#toast'); t.textConte
 
 /* ---------- settings ---------- */
 const KEY = 'runtimer.v2';
+// Words for each kind of plan: work label, rest label, summary words, field names
+const KINDS = {
+  run:  {work:'JOG',  rest:'WALK', sum:['jog', 'walk'],  fields:['Jog interval (MM:SS)', 'Walk / recover (MM:SS)']},
+  lift: {work:'LIFT', rest:'REST', sum:['lift', 'rest'], fields:['Lift interval (MM:SS)', 'Rest (MM:SS)']},
+  hold: {work:'HOLD', rest:'REST', sum:['hold', 'rest'], fields:['Hold (MM:SS)', 'Rest (MM:SS)']},
+};
 const DEF = {warm:300, run:30, walk:120, reps:8, cool:120, kind:'run', sound:true, vol:.8};
 const FIELDS = [
   {k:'warm', label:'Warm-up (MM:SS)', time:1, min:0, max:5999, step:30},
@@ -174,7 +180,7 @@ const PRESETS = [
 let S; try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { S = Object.assign({}, DEF); }
 const saveS = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 FIELDS.forEach(f => S[f.k] = clamp(Math.round(Number(S[f.k])) || DEF[f.k], f.min, f.max));
-S.vol = clamp(Number(S.vol) || .8, .05, 1); S.sound = !!S.sound; S.kind = S.kind === 'lift' ? 'lift' : 'run';
+S.vol = clamp(Number(S.vol) || .8, .05, 1); S.sound = !!S.sound; S.kind = KINDS[S.kind] ? S.kind : 'run';
 
 const parseT = s => { s = String(s).trim(); if (/^\d+$/.test(s)) return +s; const m = s.match(/^(\d+):(\d{1,2})$/); return m ? +m[1] * 60 + +m[2] : NaN; };
 
@@ -188,7 +194,7 @@ const PH = {
   DONE: {label:'DONE',      color:'#C8A862'},
 };
 let segs = [], total = 0, ivEnds = [];
-const phLabel = t => S.kind === 'lift' ? (t === 'RUN' ? 'LIFT' : t === 'WALK' ? 'REST' : PH[t].label) : PH[t].label;
+const phLabel = t => t === 'RUN' ? KINDS[S.kind].work : t === 'WALK' ? KINDS[S.kind].rest : PH[t].label;
 function build() {
   segs = [{t:'PREP', ms:5000, n:0}];
   if (S.warm > 0) segs.push({t:'WARM', ms:S.warm * 1000, n:0});
@@ -376,7 +382,7 @@ function renderTick(force) {
 /* ---------- settings UI ---------- */
 function updateSum() {
   build(); const m = Math.round(total / 60000);
-  const L = S.kind === 'lift' ? ['lift', 'rest'] : ['jog', 'walk'];
+  const L = KINDS[S.kind].sum;
   $('#planSum').textContent = `${S.reps} × (${fmt(S.run * 1000)} ${L[0]} + ${fmt(S.walk * 1000)} ${L[1]}) with ${fmt(S.warm * 1000)} warm-up and ${fmt(S.cool * 1000)} cool-down ≈ ${m} min total.`;
 }
 function syncFields() {
@@ -384,7 +390,7 @@ function syncFields() {
   updateSum();
 }
 function buildFields() {
-  const lift = S.kind === 'lift', names = {run:lift ? 'Lift interval (MM:SS)' : 'Jog interval (MM:SS)', walk:lift ? 'Rest (MM:SS)' : 'Walk / recover (MM:SS)'};
+  const names = {run:KINDS[S.kind].fields[0], walk:KINDS[S.kind].fields[1]};
   $('#fields').innerHTML = FIELDS.map(f => `<div class="field"><label for="f_${f.k}">${names[f.k] || f.label}</label><div class="stp"><button data-k="${f.k}" data-d="-1" aria-label="Decrease">−</button><input id="f_${f.k}" data-k="${f.k}" inputmode="${f.time ? 'text' : 'numeric'}" autocomplete="off"><button data-k="${f.k}" data-d="1" aria-label="Increase">+</button></div></div>`).join('');
   syncFields();
 }
@@ -416,12 +422,12 @@ const canPip = 'pictureInPictureEnabled' in document || (vid.webkitSupportsPrese
 if (!canPip) $('#pipHint').textContent = 'Mini overlay may not be supported in this browser.';
 else $('#pipHint').textContent = 'Tap the overlay button before you switch apps.';
 
-/* ---------- plan links: #plan=warm,run,walk,reps,cool[,lift]  (times in seconds) ---------- */
+/* ---------- plan links: #plan=warm,run,walk,reps,cool[,lift|hold]  (times in seconds) ---------- */
 function loadPlanFromHash() {
-  const m = (location.hash || '').match(/^#plan=(\d+),(\d+),(\d+),(\d+),(\d+)(?:,(run|lift))?$/);
+  const m = (location.hash || '').match(/^#plan=(\d+),(\d+),(\d+),(\d+),(\d+)(?:,(run|lift|hold))?$/);
   if (!m) return;
   ['warm','run','walk','reps','cool'].forEach((k, i) => { const f = FIELDS.find(x => x.k === k); S[k] = clamp(parseInt(m[i + 1], 10), f.min, f.max); });
-  S.kind = m[6] === 'lift' ? 'lift' : 'run';
+  S.kind = KINDS[m[6]] ? m[6] : 'run';
   saveS(); buildFields(); reset(); toast('Plan loaded. Press Start when ready.');
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 }
