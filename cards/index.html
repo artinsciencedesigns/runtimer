@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Moving Exercise Cards | ArtInScienceDesigns</title>
+<meta name="theme-color" content="#111010">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111010;--line:#3a342b;--txt:#EDE4D3;--mut:#A59C8C;--gold:#C8A862;--acc:#C8A862;--serif:"Playfair Display",Georgia,serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:radial-gradient(120% 60% at 50% 38%,color-mix(in srgb,var(--acc) 20%,transparent),transparent 72%);transition:background .4s}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:104px}
+#name{font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,8vw,2.8rem);line-height:1.08;margin:4px 0 0}
+#kick{color:var(--acc);font-weight:700;font-size:.95rem}
+/* the timer, small in the corner over the moving figure */
+#pip{flex:none;width:132px;border-radius:16px;background:var(--acc);color:#111010;padding:9px 10px 10px;text-align:center;box-shadow:0 6px 22px rgba(0,0,0,.5)}
+#lab{font-weight:800;font-size:.9rem;letter-spacing:.05em}
+#time{font-weight:800;font-size:2.7rem;line-height:1.05;font-variant-numeric:tabular-nums}
+#time.warn{animation:fl .5s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scale(1.08)}}
+.thin{height:5px;border-radius:9px;background:rgba(17,16,16,.25);overflow:hidden;margin-top:5px}
+.thin i{display:block;height:100%;width:100%;background:#111010}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#fig{width:100%;height:100%}
+#fig.in{animation:go .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes go{from{transform:translateX(34%);opacity:0}}
+#cue{text-align:center;font-size:clamp(1.05rem,4.8vw,1.4rem);line-height:1.35;min-height:2.8em;display:flex;align-items:center;justify-content:center;margin:4px 0 8px}
+#strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;max-width:640px;width:100%;margin:0 auto}
+.th{border:2px solid var(--line);border-radius:12px;aspect-ratio:1;padding:3px;background:#1a1816;opacity:.6}
+.th.on{border-color:var(--acc);opacity:1}
+.th.did{opacity:.3}
+.th svg{width:100%;height:100%}
+.ctl{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px}
+button{font:inherit;cursor:pointer;min-height:48px;border:1px solid var(--line);background:#242019;color:var(--txt);border-radius:12px;padding:10px 16px;font-weight:600}
+.ctl button{flex:1 1 0;min-width:0;max-width:130px;padding:10px 4px}.ctl .main{flex-grow:1.5}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.main{background:var(--gold);border-color:var(--gold);color:#111010;font-weight:800;min-width:112px}
+#left{text-align:center;color:var(--mut);font-size:.85rem;margin-top:8px}
+/* opening screen */
+#open{position:fixed;inset:0;overflow:auto;background:rgba(17,16,16,.96);display:flex;padding:20px}
+#open[hidden]{display:none}
+.sheet{margin:auto;width:100%;max-width:420px;display:grid;gap:14px;text-align:center}
+.sheet h1{font-family:var(--serif);font-weight:400;font-size:2.4rem;line-height:1.1;margin:0}
+.sheet p{margin:0;line-height:1.45}
+.plans{display:grid;gap:8px}
+.plans button{display:flex;justify-content:space-between;align-items:center;text-align:left}
+.plans button[aria-pressed=true]{border:2px solid var(--gold);color:var(--gold)}
+#go{font-size:1.35rem;min-height:64px}
+.fine{color:var(--mut);font-size:.85rem}
+#vid{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;top:0}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1a1816;border:1px solid var(--line);padding:10px 14px;border-radius:12px;font-size:.9rem;opacity:0;transition:.25s;width:max-content;max-width:88vw;text-align:center;pointer-events:none}
+#toast.show{opacity:1}
+@media (orientation:landscape) and (max-height:560px){
+  #app{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto 1fr auto auto auto;column-gap:18px}
+  #stage{grid-column:1;grid-row:1/-1}.top,#cue,#strip,.ctl,#left{grid-column:2}
+  #name{font-size:1.6rem}.top{min-height:0}#cue{min-height:0}.ctl{margin-top:6px}
+}
+@media (prefers-reduced-motion:reduce){#fig.in,#time.warn{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <div><div id="kick"></div><h2 id="name"></h2></div>
+    <div id="pip"><div id="lab">READY</div><div id="time">0:00</div><div class="thin"><i id="bar"></i></div></div>
+  </div>
+  <div id="stage"><svg id="fig" role="img" fill="none" stroke-linecap="round" stroke-linejoin="round"></svg></div>
+  <div id="cue"></div>
+  <div id="strip" aria-hidden="true"></div>
+  <div class="ctl">
+    <button id="bBack">Back</button><button id="bPlay" class="main">Pause</button><button id="bNext">Skip</button><button id="bFloat" aria-label="Float the timer over other apps">Float</button>
+  </div>
+  <div id="left"></div>
+</div>
+<div id="open"><div class="sheet">
+  <h1 id="ct"></h1><p id="cd"></p>
+  <div class="plans" id="plans"></div>
+  <button id="go" class="main">Start</button>
+  <p class="fine">Sound cues play over your music. Keep breathing through every hold. Stop if you feel pain or get dizzy. Check with your doctor first if you have high blood pressure, a heart condition or an injury, or are pregnant.</p>
+  <p class="fine">ArtInScienceDesigns</p>
+</div></div>
+<video id="vid" muted playsinline webkit-playsinline></video>
+<div id="toast" role="status"></div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const fmt = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- moving figures: h = working, r = resting. fl/nl legs, fa/na arms, t torso, c head ---- */
+const POSES = {
+  wall: { prop: 'M40 6 V75',
+    h: { fl: [46,56,64,56,65,72,72,72], nl: [46,56,62,56,62,72,69,72], t: [46,34,46,45,46,56], fa: [46,34,57,36,67,36], na: [46,34,56,38,66,38], c: [47,26] },
+    r: { fl: [46,44,56,57,65,72,72,72], nl: [46,44,54,58,62,72,69,72], t: [46,22,46,33,46,44], fa: [46,22,50,32,52,42], na: [46,22,47,32,48,42], c: [47,14] } },
+  calf: { prop: 'M82 6 V75',
+    h: { fl: [61,33,60,49,59,65,63,72], nl: [61,33,61,49,61,65,65,72], t: [61,11,61,22,61,33], fa: [61,11,71,17,80,14], na: [61,11,70,19,80,18], c: [61,3] },
+    r: { fl: [58,40,57,56,56,72,63,72], nl: [58,40,58,56,58,72,65,72], t: [58,18,58,29,58,40], fa: [58,18,69,22,80,14], na: [58,18,69,25,80,18], c: [58,10] } },
+  split: { prop: '',
+    h: { fl: [56,56,50,69,35,66,37,73], nl: [56,56,72,56,72,72,79,72], t: [56,34,56,45,56,56], fa: [56,34,63,43,58,51], na: [56,34,49,43,55,51], c: [56,26] },
+    r: { fl: [55,46,48,60,35,66,37,73], nl: [55,46,66,58,72,72,79,72], t: [55,24,55,35,55,46], fa: [55,24,62,33,57,41], na: [55,24,48,33,54,41], c: [55,16] } },
+  palm: { prop: 'M31 27 H40 M37 24 L40 27 L37 30 M90 27 H81 M84 24 L81 27 L84 30', propWork: true,
+    h: { fl: [60.5,40,65,56,67,72,72,72], nl: [60.5,40,56,56,54,72,49,72], t: [60.5,18,60.5,29,60.5,40], fa: [60.5,18,73,28,61,25], na: [60.5,18,48,28,60,25], c: [60.5,10] },
+    r: { fl: [60.5,40,65,56,67,72,72,72], nl: [60.5,40,56,56,54,72,49,72], t: [60.5,18,60.5,29,60.5,40], fa: [60.5,18,69,27,71,38], na: [60.5,18,52,27,50,38], c: [60.5,10] } },
+  bridge: { prop: '', floor: true,
+    h: { fl: [54,60,72,53,76,72,83,72], nl: [54,60,69,52,72,72,79,72], t: [35,70,44.5,65,54,60], fa: [35,70,44,73,54,73], na: [35,70,44,73,55,73], c: [26,68] },
+    r: { fl: [57,70,66,54,76,72,83,72], nl: [57,70,62,54,72,72,79,72], t: [35,70,46,70.5,57,70], fa: [35,70,44,73,54,73], na: [35,70,44,73,55,73], c: [26,68] } },
+  plank: { prop: '', floor: true,
+    h: { fl: [60,60,76,62.5,91,65,92,73], nl: [60,60,75,63,89,66,90,73], t: [38,57,49,58.5,60,60], fa: [38,57,40,72,30,73], na: [38,57,38,72,28,73], c: [29,54] },
+    r: { fl: [59,59,72,71,86,70,92,73], nl: [59,59,70,72,84,71,90,73], t: [38,56,49,57,59,59], fa: [38,57,40,72,30,73], na: [38,57,38,72,28,73], c: [29,54] } },
+  /* warm-up and cool-down swing between their two poses the whole time */
+  march: { prop: '', swing: 1100,
+    h: { fl: [58,40,57,56,57,72,64,72], nl: [58,40,72,44,71,59,78,59], t: [58,18,58,29,58,40], fa: [58,18,66,27,74,21], na: [58,18,50,28,46,37], c: [58,10] },
+    r: { fl: [58,40,72,44,71,59,78,59], nl: [58,40,57,56,57,72,64,72], t: [58,18,58,29,58,40], fa: [58,18,50,28,46,37], na: [58,18,66,27,74,21], c: [58,10] } },
+  breathe: { prop: '', swing: 7000,
+    h: { fl: [60.5,40,65,56,67,72,72,72], nl: [60.5,40,56,56,54,72,49,72], t: [60.5,17.5,60.5,29,60.5,40], fa: [60.5,17.5,73,9,76,-3], na: [60.5,17.5,48,9,45,-3], c: [60.5,9] },
+    r: { fl: [60.5,40,65,56,67,72,72,72], nl: [60.5,40,56,56,54,72,49,72], t: [60.5,18,60.5,29,60.5,40], fa: [60.5,18,69,28,71,39], na: [60.5,18,52,28,50,39], c: [60.5,10] } }
+};
+
+/* ---- the cards. A new card is one more entry here. ---- */
+const CARDS = {
+  isometric: {
+    title: 'Isometric Holds', about: '6 holds, 2 rounds, no equipment. Get into position, stay still, keep breathing.',
+    work: 'HOLD', rest: 'REST', rounds: 2, warm: 180, cool: 120,
+    warmCue: 'March in place and roll your shoulders.', coolCue: 'Slow breaths. Arms up as you breathe in, down as you breathe out.',
+    plans: { easy: ['Easy start', 15, 45], steady: ['Steady', 30, 30], build: ['Build up', 45, 30] }, plan: 'steady',
+    moves: [
+      ['wall', 'Wall Sit', 'Back flat on the wall, knees over ankles. Stay higher if your knees ache.'],
+      ['palm', 'Palm Press', 'Palms together at your chest. Push hard, shoulders down.'],
+      ['split', 'Split Squat Hold', 'One foot forward, chest tall. Lower halfway and stop there.', 'Other leg forward this time. Lower halfway and stop there.'],
+      ['calf', 'Calf Raise Hold', 'Hands on a wall for balance. Rise onto your toes and stay.'],
+      ['bridge', 'Glute Bridge', 'On your back, feet flat. Lift your hips and squeeze.'],
+      ['plank', 'Forearm Plank', 'Elbows under shoulders, body in one line. Knees down is fine.']
+    ]
+  }
+};
+const parts = location.hash.replace('#', '').split(',');
+const card = CARDS[parts[0]] || CARDS.isometric;
+let plan = card.plans[parts[1]] ? parts[1] : card.plan;
+
+/* ---- schedule ---- */
+const COL = { PREP: '#C8A862', WARM: '#f97316', WORK: '#10b981', REST: '#38bdf8', COOL: '#a78bfa', DONE: '#C8A862' };
+let segs = [], total = 0;
+function build() {
+  const [, w, r] = card.plans[plan], n = card.moves.length; segs = [{ t: 'PREP', ms: 5000 }, { t: 'WARM', ms: card.warm * 1000 }];
+  for (let k = 0; k < n * card.rounds; k++) {
+    segs.push({ t: 'WORK', ms: w * 1000, k });
+    segs.push({ t: 'REST', ms: r * 1000, k: k + 1 < n * card.rounds ? k + 1 : null });
+  }
+  segs.push({ t: 'COOL', ms: card.cool * 1000 });
+  let c = 0; segs.forEach(s => { s.at = c; c += s.ms; }); total = c;
+}
+const move = k => { const n = card.moves.length, m = card.moves[k % n], round = Math.floor(k / n); return { pose: m[0], name: m[1], cue: (round % 2 && m[3]) || m[2], flip: round % 2 && !!m[3], i: k % n, round: round + 1 }; };
+/* what the big figure shows for a stretch of the plan */
+function show(s, done) {
+  if (done) return { key: 'done', pose: 'breathe', at: null, name: 'Nicely done', cue: 'That was your whole card. Get some water.', kick: 'All done' };
+  if (s.t === 'PREP' || s.t === 'WARM') return { key: 'warm', pose: 'march', name: 'Warm-up', cue: card.warmCue, kick: s.t === 'PREP' ? 'Get ready' : 'First up' };
+  if (s.t === 'COOL') return { key: 'cool', pose: 'breathe', name: 'Cool-down', cue: card.coolCue, kick: 'Last one' };
+  if (s.k === null) return { key: 'cool', pose: 'breathe', name: 'Cool-down', cue: 'All your holds are done. Shake it out.', kick: 'Coming up' };
+  const m = move(s.k);
+  return { key: 'm' + s.k, pose: m.pose, flip: m.flip, work: s.t === 'WORK', name: m.name, cue: m.cue, i: m.i, kick: s.t === 'WORK' ? `Round ${m.round} of ${card.rounds}` : 'Next, get into position' };
+}
+
+/* ---- drawing ---- */
+const NS = 'http://www.w3.org/2000/svg';
+function makeFig(svg, sw) {
+  svg.innerHTML = `<g stroke="#EDE4D3" stroke-width="${sw}"><path data-g stroke="#A59C8C" stroke-width="1.3"/><path data-p stroke="#C8A862" stroke-width="1.9"/><polyline data-l="fl" opacity=".55"/><polyline data-l="fa" opacity=".55"/><polyline data-l="nl"/><polyline data-l="t"/><polyline data-l="na"/><circle r="6"/></g>`;
+  const q = x => svg.querySelector(x);
+  return { g: q('g'), ground: q('[data-g]'), prop: q('[data-p]'), c: q('circle'), l: Object.fromEntries(['fl', 'fa', 'nl', 't', 'na'].map(k => [k, q(`[data-l=${k}]`)])), svg };
+}
+function frame(f, name, flip) {
+  const p = POSES[name];
+  f.svg.setAttribute('viewBox', p.floor ? '15 30 90 52' : '22 -9 78 90');
+  f.ground.setAttribute('d', p.floor ? 'M18 75.5 H102' : 'M29 75 H93'); f.prop.setAttribute('d', p.prop || 'M0 0');
+  f.g.setAttribute('transform', flip ? 'translate(114 0) scale(-1 1)' : '');
+}
+function draw(f, name, a, breath) { // a: 0 resting, 1 working
+  const p = POSES[name];
+  const mix = k => p.h[k].map((v, i) => p.r[k][i] + (v - p.r[k][i]) * a);
+  for (const k in f.l) { const v = mix(k); if (breath && k !== 'fl' && k !== 'nl') { v[1] -= breath; if (k === 't') v[3] -= breath * .6; } f.l[k].setAttribute('points', v.join(' ')); }
+  const c = mix('c'); f.c.setAttribute('cx', c[0]); f.c.setAttribute('cy', c[1] - (breath || 0));
+  f.prop.setAttribute('opacity', p.propWork ? a : 1);
+}
+const big = makeFig($('#fig'), 3.6);
+$('#strip').innerHTML = card.moves.map(() => '<div class="th"><svg fill="none" stroke-linecap="round" stroke-linejoin="round"></svg></div>').join('');
+const thumbs = [...document.querySelectorAll('.th')];
+thumbs.forEach((t, i) => { const f = makeFig(t.firstChild, 4.6), n = card.moves[i][0]; frame(f, n); draw(f, n, 1); });
+let cur = null, amt = 0, last = 0;
+function paint(now) {
+  const dt = Math.min(80, now - last || 16); last = now;
+  if (cur) {
+    const p = POSES[cur.pose];
+    if (p.swing) amt = still ? 1 : .5 - .5 * Math.cos(now / p.swing * 2 * Math.PI);
+    else { const goal = cur.work ? 1 : 0; amt += (goal - amt) * (still ? 1 : 1 - Math.exp(-dt / 260)); }
+    draw(big, cur.pose, amt, still || p.swing ? 0 : (.5 - .5 * Math.cos(now / 3600 * 2 * Math.PI)) * (p.floor ? .7 : 1.1));
+  }
+  requestAnimationFrame(paint);
+}
+
+/* ---- clock, sound (same cues as the Walk & Jog Timer) ---- */
+let running = false, base = 0, from = 0, finished = false, begun = false;
+const elapsed = () => Math.min(total, running ? base + Date.now() - from : base);
+const idx = e => { for (let i = segs.length - 1; i >= 0; i--) if (e >= segs[i].at) return i; return 0; };
+let ctx = null, live = [];
+function audio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
+  try { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ctx = new A({ latencyHint: 'playback' }); } if (ctx.state !== 'running') ctx.resume(); } catch (e) { return null; }
+  return ctx;
+}
+function tone(bus, at, f, d, type, g) {
+  const st = ctx.currentTime + Math.max(0, at) + .02, o = ctx.createOscillator(), v = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, st); v.gain.setValueAtTime(.0001, st); v.gain.linearRampToValueAtTime(g, st + .008); v.gain.exponentialRampToValueAtTime(.0001, st + d);
+  o.connect(v); v.connect(bus); o.start(st); o.stop(st + d + .05); live.push(o);
+}
+const CUE = {
+  WARM(b, t) { tone(b, t, 440, .3, 'triangle', .5); tone(b, t + .22, 554, .45, 'triangle', .5); },
+  WORK(b, t) { [523, 659, 784, 1047].forEach((f, i) => tone(b, t + i * .09, f, .22, 'square', .22)); tone(b, t + .36, 1047, .35, 'triangle', .4); },
+  REST(b, t) { [784, 587, 440].forEach((f, i) => tone(b, t + i * .16, f, .4, 'sine', .5)); },
+  COOL(b, t) { tone(b, t, 392, .5, 'triangle', .5); tone(b, t + .3, 330, .8, 'triangle', .5); },
+  DONE(b, t) { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(b, t + [0, .13, .26, .39, .65, .78, .91][i], f, i === 6 ? 1.2 : .3, 'triangle', .5)); }
+};
+const hush = () => { live.forEach(o => { try { o.stop(); } catch (e) {} }); live = []; };
+function schedule() { // every cue is set ahead of time, so it still sounds if the page is slowed down
+  hush(); if (!running || !audio()) return;
+  const bus = ctx.createGain(); bus.gain.value = .8; bus.connect(ctx.destination); const e = elapsed();
+  segs.forEach(s => {
+    const o = (s.at - e) / 1000; if (o > -.05 && CUE[s.t]) CUE[s.t](bus, o);
+    [3, 2, 1].forEach(k => { const q = (s.at + s.ms - k * 1000 - e) / 1000; if (q > 0) tone(bus, q, k === 1 ? 1200 : 900, .09, 'triangle', .5); });
+  });
+  CUE.DONE(bus, (total - e) / 1000);
+}
+let lock = null;
+const awake = async () => { try { if ('wakeLock' in navigator && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch (e) {} };
+const sleep = () => { try { lock && lock.release(); } catch (e) {} lock = null; };
+
+/* ---- floating timer for when they switch apps ---- */
+const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; const g2 = cv.getContext('2d'), vid = $('#vid'); let ready = false;
+function pipDraw(col, lab, time, sub) {
+  g2.fillStyle = col; g2.fillRect(0, 0, 320, 180); g2.fillStyle = '#111010'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+  g2.font = '800 22px system-ui,sans-serif'; g2.fillText(lab, 160, 26); g2.font = '800 92px system-ui,sans-serif'; g2.fillText(time, 160, 96); g2.font = '600 20px system-ui,sans-serif'; g2.fillText(sub, 160, 156);
+}
+function pipReady() { if (ready) return true; try { if (!cv.captureStream) return false; pipDraw('#C8A862', 'READY', '0:00', ''); vid.srcObject = cv.captureStream(5); vid.muted = true; return ready = true; } catch (e) { return false; } }
+let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 4000); };
+const noFloat = () => toast('This browser can\'t float the timer. It still shows in the corner here.');
+$('#bFloat').onclick = () => { // stays synchronous: Safari needs the tap
+  try {
+    if (document.pictureInPictureElement) { document.exitPictureInPicture(); return; }
+    if (vid.webkitPresentationMode === 'picture-in-picture') { vid.webkitSetPresentationMode('inline'); return; }
+    if (!pipReady()) { noFloat(); return; }
+    render(true); const p = vid.play(); if (p && p.catch) p.catch(() => {});
+    if (vid.webkitSupportsPresentationMode && vid.webkitSupportsPresentationMode('picture-in-picture')) vid.webkitSetPresentationMode('picture-in-picture');
+    else if (vid.requestPictureInPicture) vid.requestPictureInPicture().catch(() => toast('Tap Float once more.')); else noFloat();
+  } catch (e) { noFloat(); }
+};
+
+/* ---- screen ---- */
+let sec = -1, key = '';
+function render(force) {
+  const e = elapsed(); if (running && e >= total) { running = false; finished = true; base = total; sleep(); force = true; }
+  const s = segs[idx(finished ? total - 1 : e)], left = finished ? 0 : s.at + s.ms - e, n = Math.ceil(left / 1000), t = finished ? 'DONE' : s.t;
+  $('#bar').style.width = (finished ? 100 : left / s.ms * 100) + '%'; $('#time').classList.toggle('warn', running && n <= 3 && n > 0);
+  const v = show(s, finished), k = v.key + t + n + running; if (k === key && !force) return; key = k;
+  if (!cur || cur.key !== v.key) { frame(big, v.pose, v.flip); amt = 0; const f = $('#fig'); f.classList.remove('in'); void f.getBoundingClientRect(); f.classList.add('in'); f.setAttribute('aria-label', 'Moving figure: ' + v.name); }
+  cur = v;
+  document.documentElement.style.setProperty('--acc', COL[t]);
+  const lab = finished ? 'DONE' : !running && begun ? 'PAUSED' : { PREP: 'READY', WARM: 'WARM-UP', WORK: card.work, REST: card.rest, COOL: 'COOL-DOWN' }[t], time = finished ? '✓' : fmt(left);
+  $('#lab').textContent = lab; $('#time').textContent = time; $('#kick').textContent = v.kick; $('#name').textContent = v.name; $('#cue').textContent = v.cue;
+  thumbs.forEach((el, i) => { el.classList.toggle('on', v.i === i); el.classList.toggle('did', finished || t === 'COOL' || (v.i !== undefined && i < v.i)); });
+  $('#left').textContent = finished ? '' : fmt(total - e) + ' left in all';
+  $('#bPlay').textContent = finished ? 'Again' : running ? 'Pause' : 'Resume';
+  if (ready) pipDraw(COL[t], lab, time, v.name);
+}
+function play() { audio(); if (finished) { finished = false; base = 0; } running = true; begun = true; from = Date.now(); awake(); schedule(); if (pipReady()) { const p = vid.play(); if (p && p.catch) p.catch(() => {}); } render(true); }
+function pause() { base = elapsed(); running = false; hush(); sleep(); render(true); }
+function jump(ms) { base = Math.max(0, Math.min(total - 1, ms)); from = Date.now(); finished = false; if (running) schedule(); render(true); }
+$('#bPlay').onclick = () => running ? pause() : play();
+$('#bNext').onclick = () => { if (finished) return; const i = idx(elapsed()); if (i < segs.length - 1) jump(segs[i + 1].at); else { base = total; running = false; finished = true; hush(); sleep(); render(true); } };
+$('#bBack').onclick = () => { const e = finished ? total - 1 : elapsed(), i = idx(e); jump(e - segs[i].at > 2000 || !i ? segs[i].at : segs[i - 1].at); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && running) { awake(); if (ctx && ctx.state !== 'running') ctx.resume().then(schedule).catch(() => {}); render(true); } });
+
+/* ---- opening screen ---- */
+document.title = card.title + ' | ArtInScienceDesigns'; $('#ct').textContent = card.title; $('#cd').textContent = card.about;
+function plans() {
+  build(); $('#plans').innerHTML = Object.entries(card.plans).map(([k, p]) => { const m = Math.round((card.warm + card.cool + (p[1] + p[2]) * card.moves.length * card.rounds) / 60); return `<button data-k="${k}" aria-pressed="${k === plan}"><b>${p[0]}</b><span>${p[1]} ${card.work.toLowerCase()}, ${p[2]} ${card.rest.toLowerCase()} (${m} min)</span></button>`; }).join('');
+  render(true);
+}
+$('#plans').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { plan = b.dataset.k; plans(); } };
+$('#go').onclick = () => { $('#open').hidden = true; play(); };
+plans(); requestAnimationFrame(paint);
+try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),200)'], { type: 'text/javascript' }))); w.onmessage = () => { if (running) render(); }; } catch (e) { setInterval(() => { if (running) render(); }, 200); }
+})();
+</script>
+</body>
+</html>
