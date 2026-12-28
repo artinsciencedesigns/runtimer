@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <h1 id="ct"></h1><p id="cd"></p>
   <div class="plans" id="plans"></div>
   <button id="go" class="main">Start</button>
-  <p class="fine">Sound cues play over your music. Keep breathing through every hold. Stop if you feel pain or get dizzy. Check with your doctor first if you have high blood pressure, a heart condition or an injury, or are pregnant.</p>
+  <p class="fine">Sound cues play over your music. <span id="safe"></span> Stop if you feel pain or get dizzy. Check with your doctor first if you have high blood pressure, a heart condition or an injury, or are pregnant.</p>
   <p class="fine">ArtInScienceDesigns</p>
 </div></div>
 <video id="vid" muted playsinline webkit-playsinline></video>
@@ -115,6 +115,84 @@ const POSES = {
   plank: { prop: '', floor: true,
     h: { fl: [60,60,76,62.5,91,65,92,73], nl: [60,60,75,63,89,66,90,73], t: [38,57,49,58.5,60,60], fa: [38,57,40,72,30,73], na: [38,57,38,72,28,73], c: [29,54] },
     r: { fl: [59,59,72,71,86,70,92,73], nl: [59,59,70,72,84,71,90,73], t: [38,56,49,57,59,59], fa: [38,57,40,72,30,73], na: [38,57,38,72,28,73], c: [29,54] } },
+  /* rep moves (rep = ms for one repeat) go back and forth during WORK and rest at r. h2 = the other side, every second repeat */
+  leg1: { prop: '',
+    h: { fl: [58,40,57,56,57,72,64,72], nl: [58,40,73,43,73,59,80,59], t: [58,18,58,29,58,40], fa: [58,18,67,24,76,21], na: [58,18,49,24,40,21], c: [58,10] },
+    r: { fl: [58,40,57,56,57,72,64,72], nl: [58,40,59,56,59,72,66,72], t: [58,18,58,29,58,40], fa: [58,18,61,28,62,38], na: [58,18,56,28,55,38], c: [58,10] } },
+  tandem: { prop: '',
+    h: { fl: [58,40,54,56,50,72,57,72], nl: [58,40,60,56,60,72,67,72], t: [58,18,58,29,58,40], fa: [58,18,67,24,76,21], na: [58,18,49,24,40,21], c: [58,10] },
+    r: { fl: [58,40,57,56,57,72,64,72], nl: [58,40,59,56,59,72,66,72], t: [58,18,58,29,58,40], fa: [58,18,61,28,62,38], na: [58,18,56,28,55,38], c: [58,10] } },
+  sideleg: { prop: 'M79 31 H92 M86 31 V75', rep: 3600,
+    h: { fl: [60.5,40,61,56,62,72,67,72], nl: [60.5,40,51.3,53.1,42.1,66.2,36.4,62.2], t: [60.5,18,60.5,29,60.5,40], fa: [60.5,18,70,26,81,30], na: [60.5,18,50,28,58,37], c: [60.5,10] },
+    r: { fl: [60.5,40,61,56,62,72,67,72], nl: [60.5,40,57,56,55,72,50,72], t: [60.5,18,60.5,29,60.5,40], fa: [60.5,18,70,26,81,30], na: [60.5,18,50,28,58,37], c: [60.5,10] } },
+  heels: { prop: 'M82 6 V75', rep: 3400,
+    h: { fl: [61,33,60,49,59,65,63,72], nl: [61,33,61,49,61,65,65,72], t: [61,11,61,22,61,33], fa: [61,11,71,17,80,14], na: [61,11,70,19,80,18], c: [61,3] },
+    r: { fl: [58,40,57,56,56,72,63,72], nl: [58,40,58,56,58,72,65,72], t: [58,18,58,29,58,40], fa: [58,18,69,22,80,14], na: [58,18,69,25,80,18], c: [58,10] } },
+  backleg: { prop: 'M77 31 H92 M86 31 V75', rep: 3600,
+    h: { fl: [57,40,58,56,57,72,64,72], nl: [57,40,47.8,53.1,38.6,66.2,44.3,70.2], t: [61,18.4,59.5,29,57,40], fa: [61,18.4,69,27,80,30], na: [61,18.4,67,28,79,30], c: [62.5,10.5] },
+    r: { fl: [57,40,58,56,57,72,64,72], nl: [57,40,57,56,55,72,62,72], t: [58,18,58,29,57,40], fa: [58,18,67,27,80,30], na: [58,18,66,28,79,30], c: [58,10] } },
+  slowmarch: { prop: '', rep: 3000,
+    h: { fl: [58,40,57,56,57,72,64,72], nl: [58,40,72,44,71,59,78,59], t: [58,18,58,29,58,40], fa: [58,18,66,27,74,21], na: [58,18,50,28,46,37], c: [58,10] },
+    h2: { fl: [58,40,72,44,71,59,78,59], nl: [58,40,57,56,57,72,64,72], t: [58,18,58,29,58,40], fa: [58,18,50,28,46,37], na: [58,18,66,27,74,21], c: [58,10] },
+    r: { fl: [58,40,57,56,57,72,64,72], nl: [58,40,58,56,58,72,65,72], t: [58,18,58,29,58,40], fa: [58,18,60,28,60,38], na: [58,18,57,28,56,38], c: [58,10] } },
+  /* chair */
+  seatmarch: { prop: 'M38 32 V75 M38 58.5 H57 M57 58.5 V75', rep: 2600,
+    h: { fl: [46,55,62,55,64,71,71,72], nl: [46,55,60,47,62,63,69,62], t: [46,33,46,44,46,55], fa: [46,33,53,41,61,37], na: [46,33,42,43,44,52], c: [47,25] },
+    h2: { fl: [46,55,60,47,62,63,69,62], nl: [46,55,61,56,61,72,68,72], t: [46,33,46,44,46,55], fa: [46,33,42,43,44,52], na: [46,33,53,41,61,37], c: [47,25] },
+    r: { fl: [46,55,62,55,64,71,71,72], nl: [46,55,61,56,61,72,68,72], t: [46,33,46,44,46,55], fa: [46,33,50,43,57,51], na: [46,33,48,44,55,52], c: [47,25] } },
+  sitstand: { prop: 'M38 32 V75 M38 58.5 H57 M57 58.5 V75', rep: 4200,
+    h: { fl: [62,40,64,56,64,71,71,72], nl: [62,40,62,56,61,72,68,72], t: [62,18,62,29,62,40], fa: [62,18,65,28,66,38], na: [62,18,62,28,62,38], c: [62,10] },
+    r: { fl: [46,55,62,55,64,71,71,72], nl: [46,55,61,56,61,72,68,72], t: [50,33,49,44,46,55], fa: [50,33,60,37,70,37], na: [50,33,59,39,69,39], c: [52,25] } },
+  legext: { prop: 'M38 32 V75 M38 58.5 H57 M57 58.5 V75', rep: 3400,
+    h: { fl: [46,55,62,55,64,71,71,72], nl: [46,55,62,54,77.5,51,79.5,44], t: [46,33,46,44,46,55], fa: [46,33,47,45,51,56], na: [46,33,43,44,45,55], c: [47,25] },
+    r: { fl: [46,55,62,55,64,71,71,72], nl: [46,55,61,56,61,72,68,72], t: [46,33,46,44,46,55], fa: [46,33,47,45,51,56], na: [46,33,43,44,45,55], c: [47,25] } },
+  armsup: { prop: 'M38 32 V75 M38 58.5 H57 M57 58.5 V75', rep: 4200,
+    h: { fl: [46,55,62,55,64,71,71,72], nl: [46,55,61,56,61,72,68,72], t: [46,33,46,44,46,55], fa: [46,33,55,25,56,14], na: [46,33,53,24,53,13], c: [46,25] },
+    r: { fl: [46,55,62,55,64,71,71,72], nl: [46,55,61,56,61,72,68,72], t: [46,33,46,44,46,55], fa: [46,33,52,43,60,51], na: [46,33,50,44,58,52], c: [47,25] } },
+  rowpull: { prop: 'M38 32 V75 M38 58.5 H57 M57 58.5 V75', rep: 3200,
+    h: { fl: [46,55,62,55,64,71,71,72], nl: [46,55,61,56,61,72,68,72], t: [47,33,46.5,44,46,55], fa: [47,33,40,42,51,42], na: [47,33,38,41,49,43], c: [48,25] },
+    r: { fl: [46,55,62,55,64,71,71,72], nl: [46,55,61,56,61,72,68,72], t: [46,33,46,44,46,55], fa: [46,33,57,35,68,35], na: [46,33,56,37,67,37], c: [47,25] } },
+  leanback: { prop: 'M38 38 V75 M38 58.5 H57 M57 58.5 V75', rep: 4600,
+    h: { fl: [53,55,68,56,68,71,75,72], nl: [53,55,67,57,65,72,72,72], t: [45.5,34.5,49.5,44.5,53,55], fa: [45.5,34.5,53,42,46,40], na: [45.5,34.5,52,43,47,42], c: [44,26.5] },
+    r: { fl: [53,55,68,56,68,71,75,72], nl: [53,55,67,57,65,72,72,72], t: [55,33,54,44,53,55], fa: [55,33,62,41,55,39], na: [55,33,61,42,56,41], c: [56,25] } },
+  /* desk stretches: slow into the stretch, then stay */
+  neck: { prop: '',
+    h: { fl: [60.5,40,65,56,67,72,72,72], nl: [60.5,40,56,56,54,72,49,72], t: [60.5,18,60.5,29,60.5,40], fa: [60.5,18,75,14,69,5], na: [60.5,18,51,28,48,38], c: [66,11] },
+    r: { fl: [60.5,40,65,56,67,72,72,72], nl: [60.5,40,56,56,54,72,49,72], t: [60.5,18,60.5,29,60.5,40], fa: [60.5,18,69,28,71,39], na: [60.5,18,52,28,50,39], c: [60.5,10] } },
+  sidereach: { prop: '',
+    h: { fl: [60.5,40,65,56,67,72,72,72], nl: [60.5,40,56,56,54,72,49,72], t: [67.5,19.5,62.5,29,60.5,40], fa: [67.5,19.5,76,28,68,38], na: [67.5,19.5,68,7,78,2], c: [72.5,13] },
+    r: { fl: [60.5,40,65,56,67,72,72,72], nl: [60.5,40,56,56,54,72,49,72], t: [60.5,18,60.5,29,60.5,40], fa: [60.5,18,69,28,71,39], na: [60.5,18,52,28,50,39], c: [60.5,10] } },
+  chest: { prop: '',
+    h: { fl: [58,40,57,56,57,72,64,72], nl: [58,40,59,56,59,72,66,72], t: [57,18,60,29,58,40], fa: [57,18,47,23,39,30], na: [57,18,46,25,38,31], c: [55.5,10] },
+    r: { fl: [58,40,57,56,57,72,64,72], nl: [58,40,59,56,59,72,66,72], t: [59,18.5,57,29,58,40], fa: [59,18.5,62,28,63,38], na: [59,18.5,58,29,59,39], c: [61.5,11] } },
+  wrist: { prop: '',
+    h: { fl: [58,40,57,56,57,72,64,72], nl: [58,40,59,56,59,72,66,72], t: [58,18,58,29,58,40], fa: [58,18,69,21,79,21,80,14], na: [58,18,69,30,81.5,15], c: [58,10] },
+    r: { fl: [58,40,57,56,57,72,64,72], nl: [58,40,59,56,59,72,66,72], t: [58,18,58,29,58,40], fa: [58,18,63,28,71,32,76,33], na: [58,18,58,29,65,35], c: [58,10] } },
+  fold: { prop: 'M38 32 V75 M38 58.5 H57 M57 58.5 V75',
+    h: { fl: [46,55,62,55,64,71,71,72], nl: [46,55,61,56,61,72,68,72], t: [65,45,55,47,46,55], fa: [65,45,70,56,72,67], na: [65,45,67,56,69,67], c: [72.5,49] },
+    r: { fl: [46,55,62,55,64,71,71,72], nl: [46,55,61,56,61,72,68,72], t: [46,33,46,44,46,55], fa: [46,33,50,43,57,51], na: [46,33,48,44,55,52], c: [47,25] } },
+  desklean: { prop: 'M80 43 H96 M91 43 V75',
+    h: { fl: [47,42,48,57,48,72,55,72], nl: [47,42,46,57,45,72,52,72], t: [68,44,57.5,42,47,42], fa: [68,44,78,43,88,41], na: [68,44,77,42,86,41], c: [76,49] },
+    r: { fl: [50,40,49,56,48,72,55,72], nl: [50,40,48,56,45,72,52,72], t: [51,18,51,29,50,40], fa: [51,18,55,28,58,37], na: [51,18,51,29,53,39], c: [52,10] } },
+  /* light dumbbells: db draws the weights in the hands */
+  curl: { prop: '', rep: 3400, db: 1,
+    h: { fl: [58,40,57,56,57,72,64,72], nl: [58,40,59,56,59,72,66,72], t: [58,18,58,29,58,40], fa: [58,18,61,29,70,23], na: [58,18,58,29,67,21], c: [58,10] },
+    r: { fl: [58,40,57,56,57,72,64,72], nl: [58,40,59,56,59,72,66,72], t: [58,18,58,29,58,40], fa: [58,18,61,29,66,39], na: [58,18,58,29,61,40], c: [58,10] } },
+  press: { prop: '', rep: 3800, db: 1,
+    h: { fl: [60.5,40,65,56,67,72,72,72], nl: [60.5,40,56,56,54,72,49,72], t: [60.5,18,60.5,29,60.5,40], fa: [60.5,18,70,9,69,-3], na: [60.5,18,51,9,52,-3], c: [60.5,10] },
+    r: { fl: [60.5,40,65,56,67,72,72,72], nl: [60.5,40,56,56,54,72,49,72], t: [60.5,18,60.5,29,60.5,40], fa: [60.5,18,72,25,73,14], na: [60.5,18,49,25,48,14], c: [60.5,10] } },
+  bentrow: { prop: '', rep: 3400, db: 1,
+    h: { fl: [51,42,60,55.5,57,72,64,72], nl: [51,42,58,57,53,72,60,72], t: [69,30,60,36,51,42], fa: [69,30,59.5,29,62,39.5], na: [69,30,58,28,60,39], c: [76,25] },
+    r: { fl: [51,42,60,55.5,57,72,64,72], nl: [51,42,58,57,53,72,60,72], t: [69,30,60,36,51,42], fa: [69,30,71,41,71,51], na: [69,30,69,41,68,51], c: [76,25] } },
+  squat: { prop: '', rep: 4200, db: 1,
+    h: { fl: [46,54,63,55,59,72,66,72], nl: [46,54,61,57,56,72,63,72], t: [58,35,53,44.5,46,54], fa: [58,35,60,46,62,56], na: [58,35,57,46,58,57], c: [62,27.5] },
+    r: { fl: [57,40,59,56,59,72,66,72], nl: [57,40,57,56,56,72,63,72], t: [57,18,57,29,57,40], fa: [57,18,60,29,62,39], na: [57,18,57,29,58,40], c: [57,10] } },
+  siderise: { prop: '', rep: 3800, db: 1,
+    h: { fl: [60.5,40,65,56,67,72,72,72], nl: [60.5,40,56,56,54,72,49,72], t: [60.5,18,60.5,29,60.5,40], fa: [60.5,18,71,19,82,20], na: [60.5,18,50,19,39,20], c: [60.5,10] },
+    r: { fl: [60.5,40,65,56,67,72,72,72], nl: [60.5,40,56,56,54,72,49,72], t: [60.5,18,60.5,29,60.5,40], fa: [60.5,18,69,28,72,38], na: [60.5,18,52,28,49,38], c: [60.5,10] } },
+  hinge: { prop: '', rep: 4200, db: 1,
+    h: { fl: [48,42,58,55,59,72,66,72], nl: [48,42,56,56,56,72,63,72], t: [67,31,57.5,36,48,42], fa: [67,31,69,42,69,52], na: [67,31,67,42,66,52], c: [74,26.5] },
+    r: { fl: [57,40,59,56,59,72,66,72], nl: [57,40,57,56,56,72,63,72], t: [57,18,57,29,57,40], fa: [57,18,60,29,62,39], na: [57,18,57,29,58,40], c: [57,10] } },
   /* warm-up and cool-down swing between their two poses the whole time */
   march: { prop: '', swing: 1100,
     h: { fl: [58,40,57,56,57,72,64,72], nl: [58,40,72,44,71,59,78,59], t: [58,18,58,29,58,40], fa: [58,18,66,27,74,21], na: [58,18,50,28,46,37], c: [58,10] },
@@ -129,6 +207,7 @@ const CARDS = {
   isometric: {
     title: 'Isometric Holds', about: '6 holds, 2 rounds, no equipment. Get into position, stay still, keep breathing.',
     work: 'HOLD', rest: 'REST', rounds: 2, warm: 180, cool: 120,
+    safe: 'Keep breathing through every hold.', done: 'All your holds are done. Shake it out.',
     warmCue: 'March in place and roll your shoulders.', coolCue: 'Slow breaths. Arms up as you breathe in, down as you breathe out.',
     plans: { easy: ['Easy start', 15, 45], steady: ['Steady', 30, 30], build: ['Build up', 45, 30] }, plan: 'steady',
     moves: [
@@ -138,6 +217,66 @@ const CARDS = {
       ['calf', 'Calf Raise Hold', 'Hands on a wall for balance. Rise onto your toes and stay.'],
       ['bridge', 'Glute Bridge', 'On your back, feet flat. Lift your hips and squeeze.'],
       ['plank', 'Forearm Plank', 'Elbows under shoulders, body in one line. Knees down is fine.']
+    ]
+  },
+  balance: {
+    title: 'Balance', about: '6 moves, 2 rounds, no equipment. Stand next to a wall or counter and touch it whenever you want.',
+    work: 'GO', rest: 'REST', rounds: 2, warm: 120, cool: 120,
+    safe: 'Stand next to a wall or counter the whole time, on a clear floor.', done: 'All your moves are done. Shake out your legs.',
+    warmCue: 'March in place and roll your ankles.', coolCue: 'Slow breaths. Arms up as you breathe in, down as you breathe out.',
+    plans: { easy: ['Easy start', 20, 40], steady: ['Steady', 30, 30], build: ['Build up', 45, 20] }, plan: 'steady',
+    moves: [
+      ['leg1', 'Single-Leg Stand', 'Lift one knee and stay tall. Look at one spot ahead of you.', 'Other leg now. Stay tall and look at one spot ahead of you.'],
+      ['heels', 'Heel Raises', 'Hands on the wall. Rise onto your toes, pause, lower slowly.'],
+      ['tandem', 'Heel-to-Toe Stand', 'One foot right in front of the other, as if on a line. Soft knees.', 'Swap feet, so the other one is in front. Soft knees.'],
+      ['sideleg', 'Side Leg Lift', 'One hand on the counter. Lift your leg out to the side, then lower it slowly.', 'Other leg this time. Lift it out to the side, then lower it slowly.'],
+      ['backleg', 'Back Leg Lift', 'Hands on the counter. Reach one leg straight behind you, no arching.', 'Other leg this time. Reach it straight behind you, no arching.'],
+      ['slowmarch', 'Slow March', 'Lift one knee, pause, set it down. Then the other. Slower is harder.']
+    ]
+  },
+  chair: {
+    title: 'Chair Workout', about: '6 moves, 2 rounds, mostly sitting down. Use a sturdy chair with no wheels.',
+    work: 'GO', rest: 'REST', rounds: 2, warm: 120, cool: 120,
+    safe: 'Use a chair without wheels, pushed against a wall. Sit tall and keep both feet where they can reach the floor.', done: 'All your moves are done. Sit back and rest.',
+    warmCue: 'March in place, sitting or standing. Roll your shoulders.', coolCue: 'Slow breaths, sitting or standing. Arms up as you breathe in, down as you breathe out.',
+    plans: { easy: ['Easy start', 20, 40], steady: ['Steady', 30, 30], build: ['Build up', 40, 20] }, plan: 'steady',
+    moves: [
+      ['seatmarch', 'Seated March', 'Sit tall. Lift one knee, then the other, and swing your arms.'],
+      ['armsup', 'Overhead Reach', 'Reach both arms up, then bring your hands back to your lap.'],
+      ['legext', 'Leg Extension', 'Straighten one leg, squeeze, and lower it slowly.', 'Other leg this time. Straighten, squeeze, lower slowly.'],
+      ['rowpull', 'Seated Row', 'Arms out in front. Pull your elbows back and squeeze your shoulder blades.'],
+      ['sitstand', 'Sit to Stand', 'Lean forward, stand up, then sit back down slowly. Use your hands if you need to.'],
+      ['leanback', 'Seated Lean Back', 'Scoot forward, arms crossed. Lean back a little with a long back, then sit tall.']
+    ]
+  },
+  desk: {
+    title: 'Desk Stretch', about: '6 stretches, 2 rounds, right where you work. No mat and no change of clothes.',
+    work: 'STRETCH', rest: 'SWITCH', rounds: 2, warm: 30, cool: 30,
+    safe: 'Ease into each stretch and stop before it hurts. No bouncing.', done: 'All your stretches are done. Take a slow breath.',
+    warmCue: 'Stand up and march in place.', coolCue: 'Slow breaths. Arms up as you breathe in, down as you breathe out.',
+    plans: { easy: ['Quick break', 15, 10], steady: ['Steady', 25, 10], build: ['Long stretch', 40, 10] }, plan: 'steady',
+    moves: [
+      ['neck', 'Neck Tilt', 'Let your ear drop toward your shoulder. Rest your hand there, no pulling.', 'Other side. Let your ear drop toward your shoulder, no pulling.'],
+      ['sidereach', 'Side Reach', 'One arm up and over. Feel it all along your side.', 'Other arm up and over. Feel it all along your side.'],
+      ['chest', 'Chest Opener', 'Clasp your hands behind you, or hold your sleeves. Lift your chest.'],
+      ['wrist', 'Wrist Stretch', 'One arm straight out. Ease your fingers back toward you.', 'Other arm straight out. Ease your fingers back toward you.'],
+      ['fold', 'Seated Forward Fold', 'Chair that won\'t roll, feet flat. Fold over your legs and let your arms hang.'],
+      ['desklean', 'Desk Lean', 'Hands on the desk, step back, and lower your chest until your back is long.']
+    ]
+  },
+  dumbbell: {
+    title: 'Light Dumbbells', about: '6 moves, 2 rounds, one pair of light dumbbells. Water bottles work too.',
+    work: 'LIFT', rest: 'REST', rounds: 2, warm: 180, cool: 120,
+    safe: 'Pick a weight you can lift 12 times with good form. Breathe out as you lift, and never hold your breath.', done: 'All your lifts are done. Set the weights down.',
+    warmCue: 'No weights yet. March in place and roll your shoulders.', coolCue: 'Weights down. Arms up as you breathe in, down as you breathe out.',
+    plans: { easy: ['Easy start', 20, 40], steady: ['Steady', 30, 30], build: ['Build up', 40, 20] }, plan: 'steady',
+    moves: [
+      ['curl', 'Biceps Curl', 'Elbows by your sides. Curl up, then lower slowly.'],
+      ['squat', 'Dumbbell Squat', 'Weights by your sides. Sit back like there is a chair, then stand.'],
+      ['press', 'Overhead Press', 'Start at your shoulders. Press up without arching your back.'],
+      ['bentrow', 'Bent-Over Row', 'Hinge forward, back flat. Pull your elbows up past your ribs.'],
+      ['siderise', 'Side Raise', 'Lift your arms out to shoulder height, no higher. Go light here.'],
+      ['hinge', 'Hip Hinge', 'Soft knees. Push your hips back, weights close to your legs, then stand tall.']
     ]
   }
 };
@@ -163,7 +302,7 @@ function show(s, done) {
   if (done) return { key: 'done', pose: 'breathe', at: null, name: 'Nicely done', cue: 'That was your whole card. Get some water.', kick: 'All done' };
   if (s.t === 'PREP' || s.t === 'WARM') return { key: 'warm', pose: 'march', name: 'Warm-up', cue: card.warmCue, kick: s.t === 'PREP' ? 'Get ready' : 'First up' };
   if (s.t === 'COOL') return { key: 'cool', pose: 'breathe', name: 'Cool-down', cue: card.coolCue, kick: 'Last one' };
-  if (s.k === null) return { key: 'cool', pose: 'breathe', name: 'Cool-down', cue: 'All your holds are done. Shake it out.', kick: 'Coming up' };
+  if (s.k === null) return { key: 'cool', pose: 'breathe', name: 'Cool-down', cue: card.done, kick: 'Coming up' };
   const m = move(s.k);
   return { key: 'm' + s.k, pose: m.pose, flip: m.flip, work: s.t === 'WORK', name: m.name, cue: m.cue, i: m.i, kick: s.t === 'WORK' ? `Round ${m.round} of ${card.rounds}` : 'Next, get into position' };
 }
@@ -171,9 +310,9 @@ function show(s, done) {
 /* ---- drawing ---- */
 const NS = 'http://www.w3.org/2000/svg';
 function makeFig(svg, sw) {
-  svg.innerHTML = `<g stroke="#EDE4D3" stroke-width="${sw}"><path data-g stroke="#A59C8C" stroke-width="1.3"/><path data-p stroke="#C8A862" stroke-width="1.9"/><polyline data-l="fl" opacity=".55"/><polyline data-l="fa" opacity=".55"/><polyline data-l="nl"/><polyline data-l="t"/><polyline data-l="na"/><circle r="6"/></g>`;
+  svg.innerHTML = `<g stroke="#EDE4D3" stroke-width="${sw}"><path data-g stroke="#A59C8C" stroke-width="1.3"/><path data-p stroke="#C8A862" stroke-width="1.9"/><polyline data-l="fl" opacity=".55"/><polyline data-l="fa" opacity=".55"/><polyline data-l="nl"/><polyline data-l="t"/><polyline data-l="na"/><circle r="6"/><path data-w stroke="#C8A862" stroke-width="5.6"/></g>`;
   const q = x => svg.querySelector(x);
-  return { g: q('g'), ground: q('[data-g]'), prop: q('[data-p]'), c: q('circle'), l: Object.fromEntries(['fl', 'fa', 'nl', 't', 'na'].map(k => [k, q(`[data-l=${k}]`)])), svg };
+  return { g: q('g'), ground: q('[data-g]'), prop: q('[data-p]'), w: q('[data-w]'), c: q('circle'), l: Object.fromEntries(['fl', 'fa', 'nl', 't', 'na'].map(k => [k, q(`[data-l=${k}]`)])), svg };
 }
 function frame(f, name, flip) {
   const p = POSES[name];
@@ -181,25 +320,27 @@ function frame(f, name, flip) {
   f.ground.setAttribute('d', p.floor ? 'M18 75.5 H102' : 'M29 75 H93'); f.prop.setAttribute('d', p.prop || 'M0 0');
   f.g.setAttribute('transform', flip ? 'translate(114 0) scale(-1 1)' : '');
 }
-function draw(f, name, a, breath) { // a: 0 resting, 1 working
+function draw(f, name, a, breath, other) { // a: 0 resting, 1 working
   const p = POSES[name];
-  const mix = k => p.h[k].map((v, i) => p.r[k][i] + (v - p.r[k][i]) * a);
+  const H = other && p.h2 || p.h, mix = k => H[k].map((v, i) => p.r[k][i] + (v - p.r[k][i]) * a);
   for (const k in f.l) { const v = mix(k); if (breath && k !== 'fl' && k !== 'nl') { v[1] -= breath; if (k === 't') v[3] -= breath * .6; } f.l[k].setAttribute('points', v.join(' ')); }
   const c = mix('c'); f.c.setAttribute('cx', c[0]); f.c.setAttribute('cy', c[1] - (breath || 0));
   f.prop.setAttribute('opacity', p.propWork ? a : 1);
+  f.w.setAttribute('d', p.db ? ['fa', 'na'].map(k => { const v = mix(k); return `M${v[4] - 1.8} ${v[5]}h3.6`; }).join('') : '');
 }
 const big = makeFig($('#fig'), 3.6);
 $('#strip').innerHTML = card.moves.map(() => '<div class="th"><svg fill="none" stroke-linecap="round" stroke-linejoin="round"></svg></div>').join('');
 const thumbs = [...document.querySelectorAll('.th')];
 thumbs.forEach((t, i) => { const f = makeFig(t.firstChild, 4.6), n = card.moves[i][0]; frame(f, n); draw(f, n, 1); });
-let cur = null, amt = 0, last = 0;
+let cur = null, amt = 0, last = 0, beat = 0;
 function paint(now) {
   const dt = Math.min(80, now - last || 16); last = now;
   if (cur) {
     const p = POSES[cur.pose];
     if (p.swing) amt = still ? 1 : .5 - .5 * Math.cos(now / p.swing * 2 * Math.PI);
+    else if (p.rep && cur.work) { if (still) amt = 1; else { if (running) beat += dt / p.rep; amt = .5 - .5 * Math.cos(beat * 2 * Math.PI); } }
     else { const goal = cur.work ? 1 : 0; amt += (goal - amt) * (still ? 1 : 1 - Math.exp(-dt / 260)); }
-    draw(big, cur.pose, amt, still || p.swing ? 0 : (.5 - .5 * Math.cos(now / 3600 * 2 * Math.PI)) * (p.floor ? .7 : 1.1));
+    draw(big, cur.pose, amt, still || p.swing || (p.rep && cur.work) ? 0 : (.5 - .5 * Math.cos(now / 3600 * 2 * Math.PI)) * (p.floor ? .7 : 1.1), p.h2 && Math.floor(beat) % 2);
   }
   requestAnimationFrame(paint);
 }
@@ -267,7 +408,8 @@ function render(force) {
   const s = segs[idx(finished ? total - 1 : e)], left = finished ? 0 : s.at + s.ms - e, n = Math.ceil(left / 1000), t = finished ? 'DONE' : s.t;
   $('#bar').style.width = (finished ? 100 : left / s.ms * 100) + '%'; $('#time').classList.toggle('warn', running && n <= 3 && n > 0);
   const v = show(s, finished), k = v.key + t + n + running; if (k === key && !force) return; key = k;
-  if (!cur || cur.key !== v.key) { frame(big, v.pose, v.flip); amt = 0; const f = $('#fig'); f.classList.remove('in'); void f.getBoundingClientRect(); f.classList.add('in'); f.setAttribute('aria-label', 'Moving figure: ' + v.name); }
+  if (!cur || cur.key !== v.key) { frame(big, v.pose, v.flip); amt = 0; beat = 0; const f = $('#fig'); f.classList.remove('in'); void f.getBoundingClientRect(); f.classList.add('in'); f.setAttribute('aria-label', 'Moving figure: ' + v.name); }
+  if (cur && !cur.work && v.work) beat = 0;
   cur = v;
   document.documentElement.style.setProperty('--acc', COL[t]);
   const lab = finished ? 'DONE' : !running && begun ? 'PAUSED' : { PREP: 'READY', WARM: 'WARM-UP', WORK: card.work, REST: card.rest, COOL: 'COOL-DOWN' }[t], time = finished ? '✓' : fmt(left);
@@ -286,7 +428,7 @@ $('#bBack').onclick = () => { const e = finished ? total - 1 : elapsed(), i = id
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && running) { awake(); if (ctx && ctx.state !== 'running') ctx.resume().then(schedule).catch(() => {}); render(true); } });
 
 /* ---- opening screen ---- */
-document.title = card.title + ' | ArtInScienceDesigns'; $('#ct').textContent = card.title; $('#cd').textContent = card.about;
+document.title = card.title + ' | ArtInScienceDesigns'; $('#ct').textContent = card.title; $('#cd').textContent = card.about; $('#safe').textContent = card.safe;
 function plans() {
   build(); $('#plans').innerHTML = Object.entries(card.plans).map(([k, p]) => { const m = Math.round((card.warm + card.cool + (p[1] + p[2]) * card.moves.length * card.rounds) / 60); return `<button data-k="${k}" aria-pressed="${k === plan}"><b>${p[0]}</b><span>${p[1]} ${card.work.toLowerCase()}, ${p[2]} ${card.rest.toLowerCase()} (${m} min)</span></button>`; }).join('');
   render(true);
