@@ -86,7 +86,14 @@ video{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0
   #main button.main{padding:10px 26px;font-size:1rem}
   #pipHint{display:none}
 }
+/* Page version: index.html?embed=1 is shown inside the blog page. Hides what the page already says. */
+.embed body{padding:0;background:transparent}
+.embed body::before,.embed h1,.embed .tag,.embed .note,.embed .foot,.embed #planCard .lbl,.embed #presets,.embed .more{display:none}
+.embed .wrap{max-width:none}
+.embed #planCard{padding:12px 16px}
+.embed #planSum{margin:0 !important;text-align:center;font-size:.85rem}
 </style>
+<script>if(/[?&]embed=1\b/.test(location.search))document.documentElement.classList.add('embed')</script>
 </head>
 <body>
 <div class="wrap">
@@ -116,7 +123,7 @@ video{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0
     <div class="hint" style="text-align:center;margin-top:8px" id="pipHint"></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="planCard">
     <div class="lbl">Pick a plan</div>
     <div class="presets" id="presets"></div>
     <div class="hint" style="margin-top:10px" id="planSum"></div>
@@ -432,6 +439,13 @@ function loadPlanFromHash() {
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 }
 window.addEventListener('hashchange', loadPlanFromHash);
+
+/* ---------- page version: tell the blog page how tall the timer is ---------- */
+if (document.documentElement.classList.contains('embed') && window.parent !== window) {
+  const send = () => window.parent.postMessage({walkJogTimerHeight: Math.ceil($('.wrap').getBoundingClientRect().height)}, '*');
+  if (window.ResizeObserver) new ResizeObserver(send).observe($('.wrap'));
+  window.addEventListener('load', send);
+}
 
 ambient(); buildFields(); syncAudio(); build(); reset(); loadPlanFromHash();
 })();
