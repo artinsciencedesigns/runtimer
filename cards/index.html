@@ -49,8 +49,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sheet{margin:auto;width:100%;max-width:420px;display:grid;gap:14px;text-align:center}
 .sheet h1{font-family:var(--serif);font-weight:400;font-size:2.4rem;line-height:1.1;margin:0}
 .sheet p{margin:0;line-height:1.45}
+#pick:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pick button{padding:8px 4px;font-size:.92rem}#pick [aria-pressed=true]{border:2px solid var(--gold);color:var(--gold)}
 .plans{display:grid;gap:8px}
 .plans button{display:flex;justify-content:space-between;align-items:center;text-align:left}
+.plans b{white-space:nowrap}.plans span{text-align:right}
 .plans button[aria-pressed=true]{border:2px solid var(--gold);color:var(--gold)}
 #go{font-size:1.35rem;min-height:64px}
 .fine{color:var(--mut);font-size:.85rem}
@@ -80,6 +82,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div id="left"></div>
 </div>
 <div id="open"><div class="sheet">
+  <div id="pick" hidden></div>
   <h1 id="ct"></h1><p id="cd"></p>
   <div class="plans" id="plans"></div>
   <button id="go" class="main">Start</button>
@@ -202,6 +205,28 @@ const POSES = {
     r: { fl: [60.5,40,65,56,67,72,72,72], nl: [60.5,40,56,56,54,72,49,72], t: [60.5,18,60.5,29,60.5,40], fa: [60.5,18,69,28,71,39], na: [60.5,18,52,28,50,39], c: [60.5,10] } }
 };
 
+/* ---- strides: legs and arms from joint angles, so the figure really walks and jogs. gait = ms for one full stride ---- */
+const lerpKeys = (keys, x) => { for (let i = 1; i < keys.length; i++) if (x <= keys[i][0]) { const [x0, y0] = keys[i - 1], [x1, y1] = keys[i], u = (x - x0) / (x1 - x0); return y0 + (y1 - y0) * (.5 - .5 * Math.cos(Math.PI * u)); } return keys[0][1]; };
+const GAITS = {
+  walk: { gait: 1150, lean: 2, thigh: [[0,24],[.5,-18],[.62,-12],[.88,27],[1,24]], knee: [[0,4],[.14,14],[.4,5],[.6,34],[.73,56],[.95,3],[1,4]], foot: [[0,16],[.1,0],[.42,0],[.6,-42],[.75,-14],[1,16]], arm: .85, elbow: 22, hop: 0 },
+  brisk: { gait: 900, lean: 4, thigh: [[0,29],[.5,-22],[.62,-14],[.88,33],[1,29]], knee: [[0,4],[.14,16],[.4,5],[.6,38],[.73,64],[.95,3],[1,4]], foot: [[0,18],[.1,0],[.4,0],[.6,-48],[.75,-14],[1,18]], arm: 1, elbow: 80, hop: 0 },
+  jog: { gait: 760, lean: 6, thigh: [[0,24],[.36,-20],[.46,-18],[.78,40],[1,24]], knee: [[0,16],[.14,34],[.34,14],[.62,92],[.92,18],[1,16]], foot: [[0,4],[.08,0],[.22,0],[.38,-46],[.62,-50],[.9,4],[1,4]], arm: .95, elbow: 88, hop: 3 },
+  run: { gait: 660, lean: 9, thigh: [[0,28],[.32,-27],[.42,-25],[.76,54],[1,28]], knee: [[0,16],[.12,36],[.3,12],[.58,112],[.9,22],[1,16]], foot: [[0,2],[.06,0],[.18,0],[.34,-52],[.6,-56],[.9,2],[1,2]], arm: 1.1, elbow: 96, hop: 4.5 }
+};
+for (const k in GAITS) POSES[k] = Object.assign({ prop: '' }, GAITS[k]);
+function stride(p, ph) { // ph 0..1; returns the same point lists the other poses use
+  const D = Math.PI / 180, on = x => ((x % 1) + 1) % 1, leg = x => {
+    x = on(x); const a = lerpKeys(p.thigh, x) * D, b = a - lerpKeys(p.knee, x) * D, f = lerpKeys(p.foot, x) * D;
+    const kx = 16 * Math.sin(a), ky = 16 * Math.cos(a), ax = kx + 16 * Math.sin(b), ay = ky + 16 * Math.cos(b);
+    return [kx, ky, ax, ay, ax + 7 * Math.cos(f), ay - 7 * Math.sin(f)]; };
+  const n = leg(ph), f = leg(ph + .5), down = Math.max(n[3], n[5], f[3], f[5]);
+  const h = p.hop * Math.max(0, Math.sin((on(ph * 2) - .62) / .38 * Math.PI)) * (on(ph * 2) > .62 ? 1 : 0), hx = 58, hy = 72 - down - h, l = p.lean * D;
+  const at = r => [hx + r * Math.sin(l), hy - r * Math.cos(l)], sh = at(22), mid = at(11), head = at(30);
+  const arm = x => { const u = -lerpKeys(p.thigh, on(x)) * p.arm * D, v = u + p.elbow * D, ex = sh[0] + 11 * Math.sin(u), ey = sh[1] + 11 * Math.cos(u); return [sh[0], sh[1], ex, ey, ex + 10.5 * Math.sin(v), ey + 10.5 * Math.cos(v)]; };
+  const put = g => [hx, hy, ...g.map((v, i) => i % 2 ? v + hy : v + hx)];
+  return { nl: put(n), fl: put(f), t: [...sh, ...mid, hx, hy], na: arm(ph), fa: arm(ph + .5), c: head };
+}
+
 /* ---- the cards. A new card is one more entry here. ---- */
 const CARDS = {
   isometric: {
@@ -278,9 +303,37 @@ const CARDS = {
       ['siderise', 'Side Raise', 'Lift your arms out to shoulder height, no higher. Go light here.'],
       ['hinge', 'Hip Hinge', 'Soft knees. Push your hips back, weights close to your legs, then stand tall.']
     ]
+  },
+  /* interval cards: stride = the resting pace. Plans are name, work, rest, repeats */
+  briskwalk: {
+    title: 'Brisk Walk Intervals', about: 'Fast walking, then easy walking. No running at all.',
+    work: 'BRISK', rest: 'EASY', warm: 180, cool: 120, stride: 'walk', restName: 'Easy', restCue: 'Slow to an easy walk. Let your shoulders drop.',
+    safe: 'Pick a flat, clear path or a treadmill. If you are outside, keep the volume low enough to hear traffic.', done: 'All your intervals are done. Keep walking until your breathing slows.',
+    warmCue: 'Walk at an easy pace and let your arms swing.', coolCue: 'Walk slower and slower until your breathing settles.',
+    plans: { easy: ['Easy start', 30, 90, 8], steady: ['Steady', 60, 60, 8], build: ['Build up', 120, 60, 6] }, plan: 'steady',
+    moves: [['brisk', 'Brisk Walk', 'Quicker steps, not longer ones. Bend your elbows and look ahead.']]
+  },
+  walkjog: {
+    title: 'Walk and Jog', about: 'Jog a little, walk a little, and repeat. Good if you are new to running.',
+    work: 'JOG', rest: 'WALK', warm: 300, cool: 120, stride: 'walk', restName: 'Walk', restCue: 'Walk it out and catch your breath.',
+    safe: 'Pick a flat, clear path or a treadmill. If you are outside, keep the volume low enough to hear traffic.', done: 'All your intervals are done. Keep walking until your breathing slows.',
+    warmCue: 'Walk at an easy pace and let your arms swing.', coolCue: 'Walk slower and slower until your breathing settles.',
+    plans: { easy: ['Easy start', 30, 120, 8], steady: ['Steady', 60, 90, 8], build: ['Build up', 120, 90, 6] }, plan: 'steady',
+    moves: [['jog', 'Jog', 'Short, light steps. Go slow enough that you could still talk.']]
+  },
+  runwalk: {
+    title: 'Run Intervals', about: 'Longer runs with short walk breaks. For when jogging feels comfortable.',
+    work: 'RUN', rest: 'WALK', warm: 300, cool: 180, stride: 'walk', restName: 'Walk', restCue: 'Walk it out and catch your breath.',
+    safe: 'Pick a flat, clear path or a treadmill. If you are outside, keep the volume low enough to hear traffic.', done: 'All your intervals are done. Keep walking until your breathing slows.',
+    warmCue: 'Walk at an easy pace and let your arms swing.', coolCue: 'Walk slower and slower until your breathing settles.',
+    plans: { easy: ['Easy start', 120, 60, 8], steady: ['Steady', 180, 60, 6], build: ['Build up', 300, 60, 5] }, plan: 'steady',
+    moves: [['run', 'Run', 'Stand tall, lean from your ankles, and land under your hips.']]
   }
 };
 const parts = location.hash.replace('#', '').split(',');
+/* ?set=run shows the three interval cards together, for the blog page */
+const SET = /[?&]set=run\b/.test(location.search) ? { briskwalk: 'Brisk Walk', walkjog: 'Walk and Jog', runwalk: 'Run' } : null;
+if (SET && !SET[parts[0]]) parts[0] = 'walkjog';
 const card = CARDS[parts[0]] || CARDS.isometric;
 let plan = card.plans[parts[1]] ? parts[1] : card.plan;
 
@@ -288,10 +341,10 @@ let plan = card.plans[parts[1]] ? parts[1] : card.plan;
 const COL = { PREP: '#C8A862', WARM: '#f97316', WORK: '#10b981', REST: '#38bdf8', COOL: '#a78bfa', DONE: '#C8A862' };
 let segs = [], total = 0;
 function build() {
-  const [, w, r] = card.plans[plan], n = card.moves.length; segs = [{ t: 'PREP', ms: 5000 }, { t: 'WARM', ms: card.warm * 1000 }];
-  for (let k = 0; k < n * card.rounds; k++) {
+  const [, w, r] = card.plans[plan], n = card.moves.length; card.reps = card.plans[plan][3] || card.rounds; segs = [{ t: 'PREP', ms: 5000 }, { t: 'WARM', ms: card.warm * 1000 }];
+  for (let k = 0; k < n * card.reps; k++) {
     segs.push({ t: 'WORK', ms: w * 1000, k });
-    segs.push({ t: 'REST', ms: r * 1000, k: k + 1 < n * card.rounds ? k + 1 : null });
+    segs.push({ t: 'REST', ms: r * 1000, k: k + 1 < n * card.reps ? k + 1 : null });
   }
   segs.push({ t: 'COOL', ms: card.cool * 1000 });
   let c = 0; segs.forEach(s => { s.at = c; c += s.ms; }); total = c;
@@ -300,11 +353,12 @@ const move = k => { const n = card.moves.length, m = card.moves[k % n], round = 
 /* what the big figure shows for a stretch of the plan */
 function show(s, done) {
   if (done) return { key: 'done', pose: 'breathe', at: null, name: 'Nicely done', cue: 'That was your whole card. Get some water.', kick: 'All done' };
-  if (s.t === 'PREP' || s.t === 'WARM') return { key: 'warm', pose: 'march', name: 'Warm-up', cue: card.warmCue, kick: s.t === 'PREP' ? 'Get ready' : 'First up' };
-  if (s.t === 'COOL') return { key: 'cool', pose: 'breathe', name: 'Cool-down', cue: card.coolCue, kick: 'Last one' };
+  if (s.t === 'PREP' || s.t === 'WARM') return { key: 'warm', pose: card.stride || 'march', name: 'Warm-up', cue: card.warmCue, kick: s.t === 'PREP' ? 'Get ready' : 'First up' };
+  if (s.t === 'COOL') return { key: 'cool', pose: card.stride || 'breathe', name: 'Cool-down', cue: card.coolCue, kick: 'Last one' };
+  if (card.stride && s.t === 'REST') { const n = s.k === null ? card.reps : s.k; return { key: 'w' + n, pose: card.stride, name: card.restName, cue: s.k === null ? card.done : card.restCue, i: 1, kick: s.k === null ? 'Last one done' : `${n} of ${card.reps} done` }; }
   if (s.k === null) return { key: 'cool', pose: 'breathe', name: 'Cool-down', cue: card.done, kick: 'Coming up' };
   const m = move(s.k);
-  return { key: 'm' + s.k, pose: m.pose, flip: m.flip, work: s.t === 'WORK', name: m.name, cue: m.cue, i: m.i, kick: s.t === 'WORK' ? `Round ${m.round} of ${card.rounds}` : 'Next, get into position' };
+  return { key: 'm' + s.k, pose: m.pose, flip: m.flip, work: s.t === 'WORK', name: m.name, cue: m.cue, i: m.i, kick: s.t === 'WORK' ? `${card.stride ? 'Interval' : 'Round'} ${m.round} of ${card.reps}` : 'Next, get into position' };
 }
 
 /* ---- drawing ---- */
@@ -322,6 +376,8 @@ function frame(f, name, flip) {
 }
 function draw(f, name, a, breath, other) { // a: 0 resting, 1 working
   const p = POSES[name];
+  if (p.gait) { const v = stride(p, a); for (const k in f.l) f.l[k].setAttribute('points', v[k].map(n => n.toFixed(2)).join(' ')); f.c.setAttribute('cx', v.c[0]); f.c.setAttribute('cy', v.c[1]); f.w.setAttribute('d', ''); f.ground.setAttribute('stroke-dasharray', '9 4'); f.ground.setAttribute('stroke-dashoffset', a * 52); return; }
+  f.ground.removeAttribute('stroke-dasharray');
   const H = other && p.h2 || p.h, mix = k => H[k].map((v, i) => p.r[k][i] + (v - p.r[k][i]) * a);
   for (const k in f.l) { const v = mix(k); if (breath && k !== 'fl' && k !== 'nl') { v[1] -= breath; if (k === 't') v[3] -= breath * .6; } f.l[k].setAttribute('points', v.join(' ')); }
   const c = mix('c'); f.c.setAttribute('cx', c[0]); f.c.setAttribute('cy', c[1] - (breath || 0));
@@ -329,15 +385,18 @@ function draw(f, name, a, breath, other) { // a: 0 resting, 1 working
   f.w.setAttribute('d', p.db ? ['fa', 'na'].map(k => { const v = mix(k); return `M${v[4] - 1.8} ${v[5]}h3.6`; }).join('') : '');
 }
 const big = makeFig($('#fig'), 3.6);
-$('#strip').innerHTML = card.moves.map(() => '<div class="th"><svg fill="none" stroke-linecap="round" stroke-linejoin="round"></svg></div>').join('');
+const strip = card.stride ? [...card.moves, [card.stride]] : card.moves;
+if (card.stride) $('#strip').style.maxWidth = '180px';
+$('#strip').innerHTML = strip.map(() => '<div class="th"><svg fill="none" stroke-linecap="round" stroke-linejoin="round"></svg></div>').join('');
 const thumbs = [...document.querySelectorAll('.th')];
-thumbs.forEach((t, i) => { const f = makeFig(t.firstChild, 4.6), n = card.moves[i][0]; frame(f, n); draw(f, n, 1); });
+thumbs.forEach((t, i) => { const f = makeFig(t.firstChild, 4.6), n = strip[i][0]; frame(f, n); draw(f, n, POSES[n].gait ? .02 : 1); });
 let cur = null, amt = 0, last = 0, beat = 0;
 function paint(now) {
   const dt = Math.min(80, now - last || 16); last = now;
   if (cur) {
     const p = POSES[cur.pose];
-    if (p.swing) amt = still ? 1 : .5 - .5 * Math.cos(now / p.swing * 2 * Math.PI);
+    if (p.gait) { if (running && !still) beat += dt / p.gait; amt = still ? .05 : beat % 1; }
+    else if (p.swing) amt = still ? 1 : .5 - .5 * Math.cos(now / p.swing * 2 * Math.PI);
     else if (p.rep && cur.work) { if (still) amt = 1; else { if (running) beat += dt / p.rep; amt = .5 - .5 * Math.cos(beat * 2 * Math.PI); } }
     else { const goal = cur.work ? 1 : 0; amt += (goal - amt) * (still ? 1 : 1 - Math.exp(-dt / 260)); }
     draw(big, cur.pose, amt, still || p.swing || (p.rep && cur.work) ? 0 : (.5 - .5 * Math.cos(now / 3600 * 2 * Math.PI)) * (p.floor ? .7 : 1.1), p.h2 && Math.floor(beat) % 2);
@@ -414,7 +473,7 @@ function render(force) {
   document.documentElement.style.setProperty('--acc', COL[t]);
   const lab = finished ? 'DONE' : !running && begun ? 'PAUSED' : { PREP: 'READY', WARM: 'WARM-UP', WORK: card.work, REST: card.rest, COOL: 'COOL-DOWN' }[t], time = finished ? '✓' : fmt(left);
   $('#lab').textContent = lab; $('#time').textContent = time; $('#kick').textContent = v.kick; $('#name').textContent = v.name; $('#cue').textContent = v.cue;
-  thumbs.forEach((el, i) => { el.classList.toggle('on', v.i === i); el.classList.toggle('did', finished || t === 'COOL' || (v.i !== undefined && i < v.i)); });
+  thumbs.forEach((el, i) => { el.classList.toggle('on', v.i === i); el.classList.toggle('did', finished || t === 'COOL' || (!card.stride && v.i !== undefined && i < v.i)); });
   $('#left').textContent = finished ? '' : fmt(total - e) + ' left in all';
   $('#bPlay').textContent = finished ? 'Again' : running ? 'Pause' : 'Resume';
   if (ready) pipDraw(COL[t], lab, time, v.name);
@@ -430,10 +489,11 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ---- opening screen ---- */
 document.title = card.title + ' | ArtInScienceDesigns'; $('#ct').textContent = card.title; $('#cd').textContent = card.about; $('#safe').textContent = card.safe;
 function plans() {
-  build(); $('#plans').innerHTML = Object.entries(card.plans).map(([k, p]) => { const m = Math.round((card.warm + card.cool + (p[1] + p[2]) * card.moves.length * card.rounds) / 60); return `<button data-k="${k}" aria-pressed="${k === plan}"><b>${p[0]}</b><span>${p[1]} ${card.work.toLowerCase()}, ${p[2]} ${card.rest.toLowerCase()} (${m} min)</span></button>`; }).join('');
+  build(); $('#plans').innerHTML = Object.entries(card.plans).map(([k, p]) => { const m = Math.round((card.warm + card.cool + (p[1] + p[2]) * card.moves.length * (p[3] || card.rounds)) / 60); return `<button data-k="${k}" aria-pressed="${k === plan}"><b>${p[0]}</b><span>${card.stride ? `${fmt(p[1] * 1000)} ${card.work.toLowerCase()}, ${fmt(p[2] * 1000)} ${card.rest.toLowerCase()}<br><small>${p[3]} times, ${m} min</small>` : `${p[1]} ${card.work.toLowerCase()}, ${p[2]} ${card.rest.toLowerCase()} (${m} min)`}</span></button>`; }).join('');
   render(true);
 }
 $('#plans').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { plan = b.dataset.k; plans(); } };
+if (SET) { const k = $('#pick'); k.hidden = false; k.innerHTML = Object.entries(SET).map(([c, n]) => `<button data-c="${c}" aria-pressed="${c === parts[0]}">${n}</button>`).join(''); k.onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.c !== parts[0]) { location.hash = b.dataset.c; location.reload(); } }; }
 $('#go').onclick = () => { $('#open').hidden = true; play(); };
 plans(); requestAnimationFrame(paint);
 try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),200)'], { type: 'text/javascript' }))); w.onmessage = () => { if (running) render(); }; } catch (e) { setInterval(() => { if (running) render(); }, 200); }
