@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Can You Keep Up With a Stick Figure? | Free 10-Level Cardio Challenge</title>
+<meta name="description" content="A free 10-level cardio challenge. Follow the stick figure as the moves and the music get faster, from an easy march to Level 10. No sign-up and no app.">
+<meta name="theme-color" content="#111010">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display&display=swap" rel="stylesheet">
+<style>
+:root{--c:#10b981;--serif:"Playfair Display",Georgia,serif}*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#111010;color:#EDE4D3;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+#gl{position:fixed;inset:0;background:radial-gradient(80% 46% at 50% 48%,color-mix(in srgb,var(--c) 30%,transparent),transparent 78%)}
+#app>*:not(#gl){position:relative}#pips{display:flex;gap:5px;width:100%;max-width:420px}#pips i{flex:1;height:6px;border-radius:9px;background:#3a342b}
+h1,h2{font-family:var(--serif);font-weight:400;font-feature-settings:"lnum" 1;margin:0;line-height:1.1}#lv{font-size:clamp(2.2rem,11vw,3.4rem);margin-top:12px}#nm{color:var(--c);font-weight:700;font-size:1.2rem}
+#st{flex:1;min-height:0;width:100%;max-width:560px}#st svg{width:100%;height:100%}
+#lane{width:100vw;height:84px;background:rgba(0,0,0,.3);overflow:hidden;position:relative;flex:none}#ring{position:absolute;left:22px;top:6px;width:72px;height:72px;border-radius:17px;border:4px solid var(--c);z-index:2}
+.tl{position:absolute;top:13px;left:0;width:58px;height:58px;border-radius:12px;background:#1f1c19;border:1px solid #4a4238}.tl svg{width:100%;height:100%}
+button,.b{font:inherit;font-weight:700;border-radius:14px;min-height:50px;padding:12px 20px;border:1px solid #4a4238;background:#242019;color:#EDE4D3;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.main{background:#C8A862;border-color:#C8A862;color:#111010;font-size:1.2rem}button:focus-visible,.b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#out{margin-top:12px;width:100%;max-width:420px;flex:none}
+.sc{position:fixed;inset:0;background:rgba(17,16,16,.985);overflow:auto;display:flex;padding:22px;z-index:5}.sc[hidden]{display:none}.in{margin:auto;width:100%;max-width:420px;display:grid;gap:14px;text-align:center}
+.in h1{font-size:clamp(2.2rem,10.5vw,3rem)}.gold{color:#C8A862}.in p{margin:0;line-height:1.45}.in svg{height:150px;margin:0 auto}.f{color:#A59C8C;font-size:.85rem}.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pk button{padding:10px 4px;flex-direction:column;font-size:.95rem}.pk small{font-weight:400;color:#CFC5B3}.pk [aria-pressed=true]{border:2px solid #C8A862;color:#C8A862}
+@media (orientation:landscape) and (max-height:520px){#lv{font-size:1.5rem;margin-top:4px}#lane{height:60px}#ring{width:50px;height:50px}.tl{width:38px;height:38px}#out{margin-top:6px;min-height:40px;padding:6px}}
+</style><link rel="canonical" href="https://artinsciencedesigns.blogspot.com/p/stick-figure-challenge.html">
+</head><body>
+<div id="app"><div id="gl"></div><div id="pips" aria-hidden="true"></div><h2 id="lv">Level 1</h2><div id="nm" aria-live="polite">March</div><div id="st"><svg id="fg" role="img" aria-label="Moving stick figure"></svg></div><div id="lane" aria-hidden="true"><div id="ring"></div></div><button id="out">I'm out</button></div>
+<div class="sc" id="start"><div class="in"><h1>Can you keep up with a <span class="gold">stick figure?</span></h1><svg id="f1" aria-hidden="true"></svg><p>10 levels. The music gets faster, and so does he. Copy each move when it lands in the box.</p>
+<div class="pk" id="pk"><button data-l="0" aria-pressed="true">Level 1<small>March</small></button><button data-l="3" aria-pressed="false">Level 4<small>Squat, jack</small></button><button data-l="6" aria-pressed="false">Level 7<small>Star jumps</small></button></div>
+<button id="go" class="main">Start</button><p class="f" id="best"></p><p class="f">Turn your sound on. Clear some space, and stop whenever you want. Levels 7 and up have a lot of jumping. Stop if you feel pain or get dizzy. Check with your doctor first if you have high blood pressure, a heart condition or an injury, or are pregnant.</p></div></div>
+<div class="sc" id="end" hidden><div class="in"><svg id="f2" aria-hidden="true"></svg><h1 id="res"></h1><p id="msg"></p><button id="again" class="main">Try again</button><button id="share">Challenge a friend</button>
+<a class="b" target="_blank" rel="noopener" href="https://www.etsy.com/listing/4650575265/printable-exercise-cards-set-of-5-chair?utm_source=beat&utm_medium=web&utm_campaign=stick-figure-challenge">Exercise cards that move, at your pace</a><a class="b" target="_blank" rel="noopener" href="https://artinsciencedesigns.blogspot.com/p/walk-jog-timer.html?utm_source=beat&utm_medium=web&utm_campaign=stick-figure-challenge">Free walk and jog timer</a><p class="f">By ArtInScienceDesigns. General exercise ideas, not medical advice.</p></div></div>
+<script>
+/* Stick figure that moves on the beat. Angles in degrees: 0 = straight down, + = to the right. */
+const D2R = Math.PI / 180;
+const P = {
+  // side view
+  s:      { L:[0,0], R:[0,0], l:[-6,12], r:[8,18] },
+  marchR: { R:[76,2], L:[0,0], r:[-34,8], l:[36,92] },
+  marchL: { L:[76,2], R:[0,0], l:[-34,8], r:[36,92] },
+  kneeR:  { R:[102,2], L:[0,0], r:[-48,40], l:[48,132], j:3, lean:-2 },
+  kneeL:  { L:[102,2], R:[0,0], l:[-48,40], r:[48,132], j:3, lean:-2 },
+  buttR:  { R:[4,-118], L:[0,0], r:[40,120], l:[-38,55], j:2.5, lean:3, fR:-28 },
+  buttL:  { L:[4,-118], R:[0,0], l:[40,120], r:[-38,55], j:2.5, lean:3, fL:-28 },
+  heelR:  { R:[30,28], L:[-4,-10], r:[46,128], l:[50,132], fR:125, lean:-4 },
+  heelL:  { L:[30,28], R:[-4,-10], r:[46,128], l:[50,132], fL:125, lean:-4 },
+  punch1: { L:[-20,-24], R:[24,8], r:[88,90], l:[34,140], lean:6 },
+  punch2: { L:[-20,-24], R:[24,8], l:[88,90], r:[34,140], lean:2 },
+  half:   { L:[52,-14], R:[54,-12], l:[62,80], r:[66,84], lean:24 },
+  squat:  { L:[84,-16], R:[87,-14], l:[84,88], r:[88,92], lean:36 },
+  up:     { L:[0,0], R:[2,2], l:[-4,8], r:[6,14] },
+  lungeR: { R:[80,0], L:[-12,-76], r:[-40,45], l:[44,120], fL:10, j:9 },
+  lungeL: { L:[80,0], R:[-12,-76], l:[-40,45], r:[44,120], fR:10, j:9 },
+  crouch: { L:[112,-34], R:[116,-30], l:[8,6], r:[14,10], lean:62 },
+  plank:  { L:[-73,-73], R:[-71,-71], l:[2,2], r:[6,6], lean:78, fL:8, fR:10 },
+  leap:   { L:[-4,-10], R:[2,0], l:[168,176], r:[174,180], h:13, fL:30, fR:35 },
+  tuck:   { L:[112,-20], R:[118,-16], l:[70,60], r:[76,66], h:13, lean:10 },
+  flop:   { L:[86,86], R:[88,88], l:[98,94], r:[104,96], lean:-90, fL:170, fR:172 },
+  fold:   { L:[-4,-2], R:[-2,0], l:[4,4], r:[8,8], lean:112 },
+  // front view
+  f:      { v:1, L:[-6,-3], R:[6,3], l:[-14,-8], r:[14,8] },
+  wide:   { v:1, L:[-24,-18], R:[24,18], l:[-46,-10], r:[46,10] },
+  togR:   { v:1, x:8, L:[-3,-2], R:[5,2], l:[-34,62], r:[34,-62] },
+  togL:   { v:1, x:-8, L:[-5,-2], R:[3,2], l:[-34,62], r:[34,-62] },
+  sjR:    { v:1, L:[-2,-2], R:[32,28], l:[-118,-150], r:[118,150] },
+  sjL:    { v:1, L:[-32,-28], R:[2,2], l:[-118,-150], r:[118,150] },
+  open:   { v:1, L:[-30,-25], R:[30,25], l:[-148,-166], r:[148,166], j:3.5 },
+  shut:   { v:1, L:[-6,-3], R:[6,3], l:[-14,-8], r:[14,8], j:3.5 },
+  reachR: { v:1, L:[-22,-18], R:[32,6], l:[-38,-22], r:[142,150], lean:9, x:2 },
+  reachL: { v:1, L:[-32,-6], R:[22,18], r:[38,22], l:[-142,-150], lean:-9, x:-2 },
+  low:    { v:1, L:[-66,2], R:[66,-2], l:[-38,112], r:[38,-112], j:5 },
+  lowhalf:{ v:1, L:[-44,4], R:[44,-4], l:[-38,112], r:[38,-112] },
+  skR:    { v:1, x:13, R:[22,-6], L:[20,46], l:[36,44], r:[64,40], lean:14, j:6, fL:60 },
+  skL:    { v:1, x:-13, L:[-22,6], R:[-20,-46], r:[-36,-44], l:[-64,-40], lean:-14, j:6, fR:-60 },
+  tapbR:  { v:1, x:7, R:[10,0], L:[16,30], l:[-34,62], r:[34,-62], lean:6, fL:50 },
+  tapbL:  { v:1, x:-7, L:[-10,0], R:[-16,-30], l:[-34,62], r:[34,-62], lean:-6, fR:-50 },
+  cf:     { v:1, L:[-54,26], R:[54,-26], l:[-22,-4], r:[22,4] },
+  star:   { v:1, L:[-44,-40], R:[44,40], l:[-132,-134], r:[132,134], h:15, fL:-60, fR:60 },
+  calm:   { v:1, L:[-14,-10], R:[14,10], l:[-16,-8], r:[16,8] },
+  sky:    { v:1, L:[-14,-10], R:[14,10], l:[-160,-172], r:[160,172] }
+};
+for (const k in P) { const p = P[k]; P[k] = [p.x||0, p.h||0, p.lean||0, ...p.L, ...p.R, ...p.l, ...p.r, p.fL ?? (p.v ? -84 : 90), p.fR ?? (p.v ? 84 : 90), p.j||0]; }
+const MOVES = {
+  march:  { n:'March', s:['marchR','marchL'], cue:'Knees up, arms swinging.' },
+  heel:   { n:'Heel Digs', s:['heelR','heelL'], cue:'Tap one heel out front, then the other.' },
+  step:   { n:'Step Touch', s:['wide','togR','wide','togL'], cue:'Step out, bring your feet together, go back.' },
+  punch:  { n:'Punches', s:['punch1','punch2'], cue:'Soft knees. Punch straight out from your shoulder.' },
+  half:   { n:'Half Squat', s:['half','up'], cue:'Sit back a little, then stand tall.' },
+  reach:  { n:'Side Reach', s:['reachR','wide','reachL','wide'], cue:'Shift to one side and reach up.' },
+  knee:   { n:'Knee Lifts', s:['kneeR','kneeL'], cue:'Lift each knee as high as your hip.' },
+  stepjack:{ n:'Step Jacks', s:['sjR','f','sjL','f'], cue:'Step out to one side at a time. No jumping.' },
+  jack:   { n:'Jumping Jacks', s:['open','shut'], cue:'Land softly with your knees bent.' },
+  squat:  { n:'Squats', s:['squat','up'], cue:'Hips back, chest up, heels down.' },
+  butt:   { n:'Butt Kicks', s:['buttR','buttL'], cue:'Kick your heels up behind you.' },
+  skater: { n:'Skaters', s:['skR','skL'], cue:'Leap side to side, one foot behind.' },
+  tapback:{ n:'Tap Backs', s:['tapbR','tapbL'], cue:'Step side to side and tap behind. No leaping.' },
+  high:   { n:'High Knees', s:['kneeR','kneeL'], cue:'Fast feet, knees to hip height.', x:2 },
+  lowopen:{ n:'Wide Half Squat', s:['lowhalf','calm'], cue:'Feet stay wide. Sit halfway, then stand.' },
+  sqjack: { n:'Squat Jacks', s:['low','shut'], cue:'Jump out into a squat, jump back in.' },
+  lunge:  { n:'Jump Lunges', s:['lungeR','lungeL'], cue:'Switch legs in the air. Land softly.' },
+  star:   { n:'Star Jumps', s:['cf','star'], cue:'Sit low, then jump into a star.' },
+  burpee: { n:'Burpees', s:['s','crouch','plank','plank','crouch','leap'], cue:'Down, feet back, feet in, jump.' },
+  walkout:{ n:'Step-Back Burpee', s:['s','crouch','plank','plank','crouch','up'], cue:'Step your feet back and in. No jump.' },
+  fold:   { n:'Forward Fold', s:['fold','fold','fold','up'], cue:'Soft knees. Let your arms hang.' },
+  breathe:{ n:'Breathe', s:['calm','sky'], cue:'Arms up as you breathe in, down as you breathe out.' }
+};
+function pts(p) { // joint angles to drawing points, lowest point always on the floor
+  const S = a => Math.sin(a * D2R), C = a => Math.cos(a * D2R), [x, h, ln, L1, L2, R1, R2, l1, l2, r1, r2, fL, fR] = p;
+  const leg = (a, b, f) => { const kx = 16*S(a), ky = 16*C(a), ax = kx+16*S(b), ay = ky+16*C(b); return [0,0,kx,ky,ax,ay,ax+6*S(f),ay+6*C(f)]; };
+  const sx = 22*S(ln), sy = -22*C(ln), arm = (a, b) => [sx,sy,sx+11*S(a),sy+11*C(a),sx+11*S(a)+11*S(b),sy+11*C(a)+11*C(b)];
+  const o = { fl: leg(L1,L2,fL), nl: leg(R1,R2,fR), t: [sx,sy,sx/2,sy/2,0,0], fa: arm(l1,l2), na: arm(r1,r2), c: [30*S(ln), -30*C(ln)] };
+  let d = o.c[1] + 4.5; for (const k of ['fl','nl','t','fa','na']) for (let i = 1; i < o[k].length; i += 2) d = Math.max(d, o[k][i]);
+  for (const k in o) o[k] = o[k].map((v, i) => i % 2 ? v + 72 - d - h : v + 60.5 + x); return o;
+}
+const sm = u => { u = Math.min(1, Math.max(0, u)); return u*u*(3-2*u); };
+function between(a, b, u, hold = .18) { // arrives exactly on the beat
+  const A = P[a], B = P[b], e = sm((u - hold) / (1 - hold)), q = A.map((v, i) => v + (B[i] - v) * e); q[1] += B[13] * 4 * e * (1 - e); return q;
+}
+const SVGN = '<g stroke="#EDE4D3" stroke-width="SW"><path data-g stroke="#A59C8C" stroke-width="1.3" d="M24 75 H97"/><polyline data-l="fl" opacity=".55"/><polyline data-l="fa" opacity=".55"/><polyline data-l="nl"/><polyline data-l="t"/><polyline data-l="na"/><circle r="6"/></g>';
+function mk(svg, sw = 3.6, ground = true) { svg.setAttribute('viewBox', '18 -25 85 104'); svg.setAttribute('fill', 'none'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round'); svg.innerHTML = SVGN.replace('SW', sw); if (!ground) svg.querySelector('[data-g]').remove(); return { g: svg.firstChild, c: svg.querySelector('circle'), l: Object.fromEntries(['fl','fa','nl','t','na'].map(k => [k, svg.querySelector(`[data-l=${k}]`)])) }; }
+function put(f, q) { const o = pts(q); for (const k in f.l) f.l[k].setAttribute('points', o[k].map(v => v.toFixed(2)).join(' ')); f.c.setAttribute('cx', o.c[0]); f.c.setAttribute('cy', o.c[1]); }
+const wrap = (a, i) => a[((i % a.length) + a.length) % a.length];
+function doMove(f, key, beat) { const m = MOVES[key], s = beat * (m.x || 1), i = Math.floor(s); put(f, between(wrap(m.s, i), wrap(m.s, i + 1), s - i)); }
+
+/* ---- the challenge: 10 levels, 8 beats each, faster every time ---- */
+const rep = (a, n) => Array.from({ length: n }, (_, i) => a[i % a.length]);
+const LEVELS = [
+  { n:'March', b:112, s: rep(['marchR','marchL'], 8) },
+  { n:'Step Touch', b:120, s: rep(['wide','togR','wide','togL'], 8) },
+  { n:'Jumping Jacks', b:130, s: rep(['open','shut'], 8) },
+  { n:'Squat, Jack', b:140, s: rep(['squat','up','open','shut'], 8) },
+  { n:'Skaters', b:154, s: rep(['skR','skL'], 8) },
+  { n:'High Knees', b:160, s: rep(['kneeR','kneeL'], 16) },
+  { n:'Star Jumps', b:176, s: rep(['cf','star'], 8) },
+  { n:'Jump Lunge, Squat Jack', b:192, s: ['lungeR','lungeL','low','shut','lungeR','lungeL','low','shut'] },
+  { n:'Burpee, Tuck Jump', b:208, s: ['crouch','plank','crouch','leap','crouch','tuck','crouch','star'] },
+  { n:'Everything', b:224, s: ['kneeR','kneeL','open','shut','lungeR','lungeL','low','shut','skR','skL','cf','star','crouch','plank','crouch','leap'] }
+];
+/* In the Hall of the Mountain King (Grieg, 1875), one step = an eighth note, 0 = rest or hold */
+const HA = [59,61,62,64,66,62,66,0,65,61,65,0,64,60,64,0], HB = [59,61,62,64,66,62,66,71,69,66,62,66,69,0,0,0];
+const HC = HA.map(n => n && n + 7), HD = [66,68,70,71,73,70,73,0,74,70,74,0,73,0,0,0];
+const TUNE = [HA, HB, HA, HB, HC, HD, HC, HD, HA, HB];
+
+(() => { 'use strict';
+const $ = s => document.querySelector(s), COL = ['#10b981','#17b97a','#38bdf8','#38a0f8','#a78bfa','#C8A862','#e0a33c','#f97316','#ef4b2f','#ff3b3b'];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, big = mk($('#fg')), f1 = mk($('#f1')), f2 = mk($('#f2'));
+$('#pips').innerHTML = LEVELS.map(() => '<i></i>').join(''); const pips = [...document.querySelectorAll('#pips i')];
+const PAIR = [[HA,HB],[HA,HB],[HA,HB],[HC,HD],[HC,HD],[HA,HB],[HA,HB],[HC,HD],[HC,HD],[HA,HB]];
+let first = 0, ev = [], seg = [], stop = 0, on = false, ctx = null, bus = null, t0 = 0, tiles = [], lv = -1, raf = 0;
+function plan() { ev = []; seg = []; let t = 0, b = 0;
+  LEVELS.slice(first).forEach((L, j) => { const i = j + first, n = L.s.length * 2, d = 960 / L.b; seg.push({ i, a: t, d, b: L.b, b0: b }); for (let k = 0; k < n; k++) ev.push({ t: t + d * k / n, b: b + 16 * k / n, p: L.s[k % L.s.length] }); t += d; b += 16; }); stop = t;
+  tiles.forEach(x => x.d.remove()); tiles = ev.map(e => { const d = document.createElement('div'); d.className = 'tl'; d.style.display = 'none'; d.innerHTML = '<svg></svg>'; put(mk(d.firstChild, 5, false), P[e.p]); $('#lane').append(d); return { d, e, v: false }; }); }
+/* sound: plucked strings and drums, all made here */
+function note(m, t, d, type, g) { const o = ctx.createOscillator(), v = ctx.createGain(); o.type = type; o.frequency.value = 440 * 2 ** ((m - 69) / 12); v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(g, t + .005); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(bus); o.start(t); o.stop(t + d + .02); }
+function kick(t, g) { const o = ctx.createOscillator(), v = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + .25); o.connect(v); v.connect(bus); o.start(t); o.stop(t + .27); }
+let nb = null; function hiss(t, g, d, hz) { if (!nb) { nb = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate); const a = nb.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; } const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), v = ctx.createGain(); s.buffer = nb; f.type = 'highpass'; f.frequency.value = hz; v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(v); v.connect(bus); s.start(t); s.stop(t + d + .02); }
+let q = [], qi = 0; function score() { q = []; qi = 0; seg.forEach(s => { const L = s.i + 1, st = s.d / 32, b = s.d / 16;
+  PAIR[s.i].flat().forEach((n, k) => { if (n) q.push([s.a + k * st, t => { if (L < 5) note(n - 12, t, .3, 'triangle', .3); note(n, t, .25, 'triangle', L < 5 ? .14 : .26); if (L >= 6) note(n, t, .16, 'sawtooth', .07); if (L >= 8) note(n + 12, t, .14, 'square', .045); }]); });
+  for (let k = 0; k < 16; k++) { const r = PAIR[s.i][k < 8 ? 0 : 1][0] - 24; q.push([s.a + k * b, t => { note(r, t, Math.min(.3, b * .9), 'sine', .3); if (L >= 2) kick(t, .4 + .03 * L); if (L >= 3 && k % 2) hiss(t, .16, .12, 1500); }]); if (L >= 4) q.push([s.a + (k + .5) * b, t => hiss(t, .1, .05, 7000)]); } }); q.sort((a, b) => a[0] - b[0]); }
+const now = () => ctx.currentTime - t0;
+function feed() { if (!on) return; const t = now(); while (qi < q.length && q[qi][0] < t + .6) { const x = q[qi++]; if (x[0] > t - .05) x[1](Math.max(ctx.currentTime, x[0] + t0)); } }
+setInterval(feed, 150);
+function play() { const A = window.AudioContext || window.webkitAudioContext; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} ctx = ctx || new A(); ctx.resume();
+  if (bus) bus.disconnect(); bus = ctx.createGain(); bus.gain.value = .8; const cp = ctx.createDynamicsCompressor(); bus.connect(cp); cp.connect(ctx.destination);
+  plan(); score(); lv = -1; $('#start').hidden = $('#end').hidden = true; if (window.parent !== window) try { $('#app').scrollIntoView({ block: 'center' }); } catch (e) {} on = true; t0 = ctx.currentTime + 1.2; feed(); cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} }
+function finish(level, won) { on = false; if (bus) { bus.gain.setTargetAtTime(0, ctx.currentTime, .04); } let best = level; try { best = Math.max(level, +localStorage.getItem('beat.best') || 0); localStorage.setItem('beat.best', best); } catch (e) {}
+  $('#res').textContent = won ? 'You beat Level 10.' : 'You made it to Level ' + level + '.'; $('#msg').textContent = won ? 'He needed a minute. You probably do too. Walk it off slowly.' : level < 4 ? 'That counts. Come back tomorrow and see if you get one more.' : level < 8 ? 'Solid. Walk around until your breathing slows.' : 'That\'s where it gets silly. Walk around until your breathing slows.';
+  $('#end').hidden = false; $('#end').dataset.l = level; $('#end').dataset.w = won ? 1 : ''; $('#again').focus(); showBest(); cancelAnimationFrame(raf); raf = requestAnimationFrame(idle); }
+function draw() { if (!on) return; const t = now(), W = innerWidth, sz = $('#lane').clientHeight > 70 ? [29, 58] : [28, 38];
+  if (t >= stop) { finish(10, true); return; }
+  const s = seg.filter(x => x.a <= t).pop() || seg[0], bp = s.b0 + (t - s.a) * s.b / 60, sp = Math.min(150, W * .32);
+  if (s.i !== lv) { lv = s.i; document.documentElement.style.setProperty('--c', COL[lv]); $('#lv').textContent = 'Level ' + (lv + 1); $('#nm').textContent = LEVELS[lv].n; pips.forEach((p, i) => p.style.background = i < lv ? COL[i] : i === lv ? '#fff' : '#3a342b'); }
+  const k = ev.findIndex(e => e.t > t); if (k <= 0) put(big, k ? P[ev[ev.length - 1].p] : P.f); else put(big, between(ev[k - 1].p, ev[k].p, (t - ev[k - 1].t) / (ev[k].t - ev[k - 1].t)));
+  tiles.forEach(x => { const px = sz[0] + (x.e.b - bp) * sp, v = px < W && px > -30 && x.e.b > bp - .35; if (v !== x.v) { x.v = v; x.d.style.display = v ? 'block' : 'none'; } if (v) { x.d.style.transform = `translateX(${px}px)`; x.d.style.opacity = x.e.b < bp ? Math.max(0, 1 - (bp - x.e.b) * 3) : 1; } });
+  $('#ring').style.transform = calm ? '' : `scale(${1 + .1 * Math.exp(-(((bp % 1) + 1) % 1) * 7)})`; raf = requestAnimationFrame(draw); }
+function idle(n) { if (on) return; if (!$('#start').hidden) { const m = ['march','jack','star','skater'][Math.floor(n / 2400) % 4]; calm ? put(f1, P.open) : doMove(f1, m, n / 500); } else { const r = P.flop.slice(); r[2] += calm ? 0 : Math.sin(n / 300); $('#end').dataset.w ? doMove(f2, 'jack', calm ? 0 : n / 450) : put(f2, r); } raf = requestAnimationFrame(idle); }
+function showBest() { let b = 0; try { b = +localStorage.getItem('beat.best') || 0; } catch (e) {} $('#best').textContent = b ? 'Your best so far: Level ' + b : ''; }
+$('#pk').onclick = e => { const b = e.target.closest('button'); if (!b) return; first = +b.dataset.l; document.querySelectorAll('#pk button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+$('#go').onclick = play; $('#out').onclick = () => finish(lv + 1, false); $('#again').onclick = () => { $('#end').hidden = true; $('#start').hidden = false; showBest(); };
+$('#share').onclick = async () => { const d = { title: 'Can you keep up with a stick figure?', text: `I made it to Level ${$('#end').dataset.l}. Can you keep up with a stick figure?`, url: 'https://artinsciencedesigns.blogspot.com/p/stick-figure-challenge.html' }; try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.text + ' ' + d.url); $('#share').textContent = 'Copied. Paste it to a friend.'; } } catch (e) {} };
+document.addEventListener('visibilitychange', () => { if (document.hidden && on) finish(lv + 1, false); });
+showBest(); raf = requestAnimationFrame(idle);
+})();
+</script></body></html>
