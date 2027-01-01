@@ -498,7 +498,7 @@ $('#plans').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { pl
 if (SET) { const k = $('#pick'); k.hidden = false; k.innerHTML = Object.entries(SET).map(([c, n]) => `<button data-c="${c}" aria-pressed="${c === parts[0]}">${n}</button>`).join(''); k.onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.c !== parts[0]) { location.hash = b.dataset.c; location.reload(); } }; }
 /* back to the plans: pauses, and keeps your place in case it was a slip */
 let held = null;
-if (SET) { $('#bMenu').hidden = false; $('#bMenu').onclick = () => { if (running) pause(); held = finished ? null : { plan, base }; $('#keep').hidden = !held; $('#go').textContent = held ? 'Start over' : 'Start'; $('#open').hidden = false; $('#open').scrollTop = 0; }; }
+{ $('#bMenu').hidden = false; $('#bMenu').onclick = () => { if (running) pause(); held = finished ? null : { plan, base }; $('#keep').hidden = !held; $('#go').textContent = held ? 'Start over' : 'Start'; $('#open').hidden = false; $('#open').scrollTop = 0; }; }
 $('#keep').onclick = () => { if (!held) return; plan = held.plan; plans(); base = held.base; held = null; $('#open').hidden = true; play(); };
 $('#go').onclick = () => { held = null; finished = false; base = 0; $('#open').hidden = true; play(); };
 plans(); requestAnimationFrame(paint);
