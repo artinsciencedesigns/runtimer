@@ -55,6 +55,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .plans b{white-space:nowrap}.plans span{text-align:right}
 .plans button[aria-pressed=true]{border:2px solid var(--gold);color:var(--gold)}
 #go{font-size:1.35rem;min-height:64px}
+#bMenu:not([hidden]){display:inline-flex;align-items:center;min-height:40px;padding:6px 14px 6px 10px;font-size:.92rem;margin-bottom:8px}
 .fine{color:var(--mut);font-size:.85rem}
 #vid{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;top:0}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1a1816;border:1px solid var(--line);padding:10px 14px;border-radius:12px;font-size:.9rem;opacity:0;transition:.25s;width:max-content;max-width:88vw;text-align:center;pointer-events:none}
@@ -70,7 +71,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <body>
 <div id="app">
   <div class="top">
-    <div><div id="kick"></div><h2 id="name"></h2></div>
+    <div><button id="bMenu" hidden>&#8249; Change plan</button><div id="kick"></div><h2 id="name"></h2></div>
     <div id="pip"><div id="lab">READY</div><div id="time">0:00</div><div class="thin"><i id="bar"></i></div></div>
   </div>
   <div id="stage"><svg id="fig" role="img" fill="none" stroke-linecap="round" stroke-linejoin="round"></svg></div>
@@ -86,6 +87,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <h1 id="ct"></h1><p id="cd"></p>
   <div class="plans" id="plans"></div>
   <button id="go" class="main">Start</button>
+  <button id="keep" hidden>Keep going where I was</button>
   <p class="fine">Sound cues play over your music. <span id="safe"></span> Stop if you feel pain or get dizzy. Check with your doctor first if you have high blood pressure, a heart condition or an injury, or are pregnant.</p>
   <p class="fine">ArtInScienceDesigns</p>
 </div></div>
@@ -492,9 +494,13 @@ function plans() {
   build(); $('#plans').innerHTML = Object.entries(card.plans).map(([k, p]) => { const m = Math.round((card.warm + card.cool + (p[1] + p[2]) * card.moves.length * (p[3] || card.rounds)) / 60); return `<button data-k="${k}" aria-pressed="${k === plan}"><b>${p[0]}</b><span>${card.stride ? `${fmt(p[1] * 1000)} ${card.work.toLowerCase()}, ${fmt(p[2] * 1000)} ${card.rest.toLowerCase()}<br><small>${p[3]} times, ${m} min</small>` : `${p[1]} ${card.work.toLowerCase()}, ${p[2]} ${card.rest.toLowerCase()} (${m} min)`}</span></button>`; }).join('');
   render(true);
 }
-$('#plans').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { plan = b.dataset.k; plans(); } };
+$('#plans').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { plan = b.dataset.k; base = 0; plans(); if (held) $('#go').textContent = plan === held.plan ? 'Start over' : 'Start this plan'; } };
 if (SET) { const k = $('#pick'); k.hidden = false; k.innerHTML = Object.entries(SET).map(([c, n]) => `<button data-c="${c}" aria-pressed="${c === parts[0]}">${n}</button>`).join(''); k.onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.c !== parts[0]) { location.hash = b.dataset.c; location.reload(); } }; }
-$('#go').onclick = () => { $('#open').hidden = true; play(); };
+/* back to the plans: pauses, and keeps your place in case it was a slip */
+let held = null;
+if (SET) { $('#bMenu').hidden = false; $('#bMenu').onclick = () => { if (running) pause(); held = finished ? null : { plan, base }; $('#keep').hidden = !held; $('#go').textContent = held ? 'Start over' : 'Start'; $('#open').hidden = false; $('#open').scrollTop = 0; }; }
+$('#keep').onclick = () => { if (!held) return; plan = held.plan; plans(); base = held.base; held = null; $('#open').hidden = true; play(); };
+$('#go').onclick = () => { held = null; finished = false; base = 0; $('#open').hidden = true; play(); };
 plans(); requestAnimationFrame(paint);
 try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),200)'], { type: 'text/javascript' }))); w.onmessage = () => { if (running) render(); }; } catch (e) { setInterval(() => { if (running) render(); }, 200); }
 })();
